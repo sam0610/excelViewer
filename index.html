@@ -93,7 +93,8 @@ h1{font-size:16px; font-weight:600; margin:0; letter-spacing:.01em}
 
 .fbar{display:flex; align-items:stretch; border:1px solid var(--line-strong); background:var(--surface); border-radius:6px; overflow:hidden}
 .fbar:focus-within{outline:2px solid var(--accent); outline-offset:0}
-.addr{font-family:var(--font-mono); font-size:12.5px; min-width:64px; padding:6px 10px; background:var(--head); border-right:1px solid var(--line-strong); text-align:center}
+.addr{font-family:var(--font-mono); font-size:12.5px; width:104px; padding:6px 10px; border:0; border-radius:0; background:var(--head); color:var(--fg); border-right:1px solid var(--line-strong); text-align:center}
+.addr:focus{outline:none; background:var(--surface)}
 .fxl{font-family:var(--font-mono); font-size:12.5px; color:var(--muted); padding:6px 8px 6px 10px; font-style:italic}
 #fx{flex:1; min-width:0; border:0; padding:6px 10px 6px 0; font:inherit; background:transparent; color:var(--fg)}
 #fx:focus{outline:none}
@@ -124,6 +125,7 @@ td.n{text-align:right}
 td.p{color:var(--muted); font-style:italic}
 td.x{color:var(--danger); text-align:center}
 td.b{text-align:center}
+td.hit{background-image:linear-gradient(rgba(255,196,0,.40),rgba(255,196,0,.40))}
 td.rg{
   background-image:linear-gradient(var(--accent-soft),var(--accent-soft));
   box-shadow:
@@ -155,6 +157,40 @@ td.editing:focus{outline:2px solid var(--accent)}
 .tab[aria-current="true"]{background:var(--accent); color:var(--accent-fg); border-color:var(--accent); font-weight:500}
 .status{font-size:12.5px; color:var(--muted); min-width:0}
 
+
+.btn.ic{display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:32px; padding:6px 9px}
+.btn.ic svg{display:block}
+.btn.col{flex-direction:column; gap:2px; padding:3px 9px 4px; line-height:1.2}
+.btn.on{background:var(--accent-soft); border-color:var(--accent)}
+.swatch{display:block; width:16px; height:4px; border-radius:1px; border:1px solid var(--line-strong)}
+.split{display:inline-flex; flex:none}
+.split .btn:first-child{border-radius:6px 0 0 6px}
+.split .btn+.btn{border-left:0; border-radius:0 6px 6px 0; padding:6px 6px; min-width:0}
+.sel{font:inherit; font-size:13px; padding:5px 6px; border:1px solid var(--line-strong); background:var(--surface); color:var(--fg); border-radius:6px; flex:none}
+.menu{position:fixed; z-index:60; min-width:200px; max-height:70vh; overflow:auto; background:var(--surface); color:var(--fg); border:1px solid var(--line-strong); border-radius:8px; padding:4px; box-shadow:0 10px 28px rgba(0,0,0,.2); font-size:13px}
+.menu button{display:flex; width:100%; justify-content:space-between; gap:28px; padding:6px 10px; border:0; background:transparent; color:inherit; font:inherit; border-radius:5px; cursor:pointer; text-align:left}
+.menu button:hover:not(:disabled),.menu button:focus-visible{background:var(--head); outline:none}
+.menu button:disabled{opacity:.4; cursor:default}
+.menu .hint{color:var(--muted); font-size:12px}
+.menu hr{border:0; border-top:1px solid var(--line); margin:4px 2px}
+.pal{position:fixed; z-index:60; background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; padding:8px; box-shadow:0 10px 28px rgba(0,0,0,.2)}
+.palgrid{display:grid; grid-template-columns:repeat(10,20px); gap:3px}
+.palrow{display:flex; gap:6px; margin-top:8px}
+.sw{width:20px; height:20px; padding:0; border:1px solid var(--line-strong); border-radius:3px; cursor:pointer}
+.sw:hover{outline:2px solid var(--accent); outline-offset:1px}
+#colorIn{position:fixed; left:-100px; top:0; width:1px; height:1px; opacity:0; pointer-events:none}
+.findbar{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:8px 10px; border:1px solid var(--line-strong); background:var(--surface); border-radius:6px; font-size:13px}
+.findbar .row{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; flex:1 1 100%}
+.findbar input[type=text]{font:inherit; font-size:13px; padding:5px 8px; border:1px solid var(--line-strong); border-radius:6px; background:var(--surface); color:var(--fg); width:200px; max-width:100%}
+.findbar label{display:inline-flex; align-items:center; gap:4px; color:var(--muted)}
+.findbar .cnt{color:var(--muted); min-width:64px}
+.rz{position:absolute; top:0; right:-3px; width:7px; height:100%; cursor:col-resize; z-index:7}
+.rzr{position:absolute; left:0; bottom:-3px; height:7px; width:100%; cursor:row-resize; z-index:7}
+.resizing-c,.resizing-c *{cursor:col-resize!important}
+.resizing-r,.resizing-r *{cursor:row-resize!important}
+.fillh{position:absolute; width:9px; height:9px; background:var(--accent); border:1px solid var(--surface); cursor:crosshair; z-index:3}
+.fillbox{position:absolute; border:2px dashed var(--accent); pointer-events:none; z-index:3}
+.tabedit{font:inherit; font-size:13px; padding:4px 8px; border:1px solid var(--accent); border-radius:6px; background:var(--surface); color:var(--fg); width:9em}
 @media (max-width:560px){
   .btn{padding:6px 9px}
   .actions{width:100%}
@@ -176,18 +212,67 @@ td.editing:focus{outline:2px solid var(--accent)}
   </header>
 
   <div class="tools" role="toolbar" aria-label="編輯工具">
-    <button class="btn" id="btnUndo" type="button" disabled>復原</button>
+    <button class="btn" id="btnUndo" type="button" disabled title="復原 (Ctrl+Z)">復原</button>
+    <button class="btn" id="btnRedo" type="button" disabled title="重做 (Ctrl+Y)">重做</button>
     <span class="sep"></span>
     <button class="btn" data-act="insRow" type="button" title="在選取列上方插入列(選幾列就插幾列)">插入列</button>
     <button class="btn" data-act="delRow" type="button" title="刪除選取的所有列">刪除列</button>
     <button class="btn" data-act="insCol" type="button" title="在選取欄左方插入欄(選幾欄就插幾欄)">插入欄</button>
     <button class="btn" data-act="delCol" type="button" title="刪除選取的所有欄">刪除欄</button>
+    <span class="sep"></span>
+    <button class="btn" id="btnFind" type="button" title="搜尋與取代 (Ctrl+F)">搜尋</button>
+    <button class="btn" id="btnSort" type="button" title="排序">排序 ▾</button>
+    <button class="btn" id="btnFreeze" type="button" title="凍結窗格">凍結 ▾</button>
+  </div>
+
+  <div class="tools" id="fmtbar" role="toolbar" aria-label="格式工具">
+    <button class="btn ic" data-fmt="bold" type="button" title="粗體 (Ctrl+B)" aria-pressed="false"><b>B</b></button>
+    <button class="btn ic" data-fmt="italic" type="button" title="斜體 (Ctrl+I)" aria-pressed="false"><i>I</i></button>
+    <button class="btn ic" data-fmt="underline" type="button" title="底線 (Ctrl+U)" aria-pressed="false"><u>U</u></button>
+    <button class="btn ic" data-fmt="strike" type="button" title="刪除線" aria-pressed="false"><s>S</s></button>
+    <select id="fsz" class="sel" aria-label="字體大小" title="字體大小">
+      <option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>22</option><option>24</option><option>28</option><option>36</option><option>48</option><option>72</option>
+    </select>
+    <span class="sep"></span>
+    <span class="split"><button class="btn ic col" id="btnFill" type="button" title="填滿色彩"><span>填色</span><span class="swatch" id="swFill"></span></button><button class="btn ic" id="btnFillMore" type="button" aria-label="選擇填滿色彩">▾</button></span>
+    <span class="split"><button class="btn ic col" id="btnColor" type="button" title="字型色彩"><span>字色</span><span class="swatch" id="swColor"></span></button><button class="btn ic" id="btnColorMore" type="button" aria-label="選擇字型色彩">▾</button></span>
+    <button class="btn" id="btnBorder" type="button" title="框線">框線 ▾</button>
+    <span class="sep"></span>
+    <button class="btn ic" data-fmt="alignL" type="button" title="靠左對齊" aria-label="靠左對齊" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 3h12M2 6.5h8M2 10h12M2 13.5h8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
+    <button class="btn ic" data-fmt="alignC" type="button" title="置中對齊" aria-label="置中對齊" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 3h12M4 6.5h8M2 10h12M4 13.5h8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
+    <button class="btn ic" data-fmt="alignR" type="button" title="靠右對齊" aria-label="靠右對齊" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 3h12M6 6.5h8M2 10h12M6 13.5h8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
+    <button class="btn" id="btnVAlign" type="button" title="垂直對齊">垂直 ▾</button>
+    <button class="btn" data-fmt="wrap" type="button" title="自動換行" aria-pressed="false">換行</button>
+    <button class="btn" data-fmt="merge" type="button" title="合併或取消合併儲存格" aria-pressed="false">合併</button>
+    <span class="sep"></span>
+    <button class="btn" id="btnNumFmt" type="button" title="數字格式">數字格式 ▾</button>
+    <button class="btn ic" data-fmt="decDec" type="button" title="減少小數位數">.00→.0</button>
+    <button class="btn ic" data-fmt="decInc" type="button" title="增加小數位數">.0→.00</button>
+    <span class="sep"></span>
+    <button class="btn" data-fmt="clear" type="button" title="清除選取範圍的格式">清除格式</button>
   </div>
 
   <div class="note" id="note" hidden></div>
 
+  <div class="findbar" id="findbar" hidden role="search">
+    <div class="row">
+      <input type="text" id="fInput" placeholder="搜尋" aria-label="搜尋內容" autocomplete="off" spellcheck="false">
+      <button class="btn" id="fPrev" type="button">上一個</button>
+      <button class="btn" id="fNext" type="button">下一個</button>
+      <label><input type="checkbox" id="fCase"> 區分大小寫</label>
+      <label><input type="checkbox" id="fWhole"> 整格相符</label>
+      <span class="cnt" id="fCount" aria-live="polite"></span>
+      <button class="btn" id="fClose" type="button">關閉</button>
+    </div>
+    <div class="row" id="replRow" hidden>
+      <input type="text" id="fRepl" placeholder="取代為" aria-label="取代為" autocomplete="off" spellcheck="false">
+      <button class="btn" id="fRep" type="button">取代</button>
+      <button class="btn" id="fAll" type="button">全部取代</button>
+    </div>
+  </div>
+
   <div class="fbar">
-    <span class="addr" id="addr">A1</span>
+    <input class="addr" id="addr" type="text" value="A1" aria-label="儲存格位置,可輸入如 B5 或 A1:C3 後按 Enter 跳轉" autocomplete="off" spellcheck="false">
     <span class="fxl">fx</span>
     <input id="fx" type="text" autocomplete="off" spellcheck="false" aria-label="儲存格內容">
   </div>
@@ -195,6 +280,8 @@ td.editing:focus{outline:2px solid var(--accent)}
   <div class="gridwrap" id="wrap" tabindex="0" aria-label="試算表">
     <table id="grid"></table>
     <div class="morewrap" id="moreWrap"></div>
+    <div class="fillh" id="fillh" hidden title="拖曳填滿,雙擊自動填滿到相鄰資料末端"></div>
+    <div class="fillbox" id="fillbox" hidden></div>
   </div>
 
   <footer class="foot">
@@ -202,6 +289,9 @@ td.editing:focus{outline:2px solid var(--accent)}
     <div class="status" id="status" aria-live="polite"></div>
   </footer>
 </div>
+<div class="menu" id="menu" role="menu" hidden></div>
+<div class="pal" id="pal" hidden></div>
+<input type="color" id="colorIn" tabindex="-1" aria-hidden="true">
 <input type="file" id="picker" accept=".xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt" hidden>
 
 <script>
@@ -211,7 +301,7 @@ var $ = function(id){ return document.getElementById(id); };
 var el = {
   app:$('app'), grid:$('grid'), wrap:$('wrap'), more:$('moreWrap'), tabs:$('tabs'), status:$('status'),
   addr:$('addr'), fx:$('fx'), name:$('fileName'), dirty:$('dirty'), note:$('note'), picker:$('picker'),
-  save:$('btnSave'), csv:$('btnCsv'), undo:$('btnUndo')
+  save:$('btnSave'), csv:$('btnCsv'), undo:$('btnUndo'), redo:$('btnRedo')
 };
 if(!window.XLSX){
   el.status.textContent = '無法載入試算表元件,請檢查網絡連線後重新整理頁面。';
@@ -225,6 +315,8 @@ var editing=null, dl=null, fileHandle=null, fxOrig='', fxCell=null, unsup=0, sta
 var ext={r:0,c:0}, drag=null, dragTimer=null, lastPt=null;
 var xstab=[], xsmap=new Map(), xscss=[], themeHex=null;
 var XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+var redoStack=[], clip=null, findHits=new Set(), findList=[], findIdx=-1;
+var menuEl=$('menu'), palEl=$('pal'), colorIn=$('colorIn'), rz=null;
 var MAXC=200;
 
 /* ---------- helpers ---------- */
@@ -789,10 +881,10 @@ function render(){
     hh=Math.max(14,Math.round(hh)); rowHs[r]=hh; rowTop[r]=acc; acc+=hh;
   }
   h+='</colgroup><thead><tr style="height:20px"><th class="corner"></th>';
-  for(c=0;c<v.cols;c++) h+='<th class="ch" data-c="'+c+'">'+U.encode_col(c)+'</th>';
+  for(c=0;c<v.cols;c++) h+='<th class="ch" data-c="'+c+'">'+U.encode_col(c)+'<i class="rz" data-rz="c"></i></th>';
   h+='</tr></thead><tbody>';
   for(r=0;r<rowsShown;r++){
-    h+='<tr style="height:'+rowHs[r]+'px"><th class="rh" data-r="'+r+'"'+(r<fr?' style="top:'+rowTop[r]+'px;z-index:3"':'')+'>'+(r+1)+'</th>';
+    h+='<tr style="height:'+rowHs[r]+'px"><th class="rh" data-r="'+r+'"'+(r<fr?' style="top:'+rowTop[r]+'px;z-index:3"':'')+'>'+(r+1)+'<i class="rzr" data-rz="r"></i></th>';
     for(c=0;c<v.cols;c++){
       var key=r+','+c;
       if(hid[key]) continue;
@@ -819,6 +911,7 @@ function render(){
         if(c===fc-1) st+='border-right:2px solid var(--line-strong);';
         if(r===fr-1) st+='border-bottom:2px solid var(--line-strong);';
       }
+      if(findHits.size && findHits.has(key)) cls=(cls?cls+' ':'')+'hit';
       h+='<td data-r="'+r+'" data-c="'+c+'"'+(cls?' class="'+cls+'"':'')+span+(st?' style="'+esc(st)+'"':'')+'>'+esc(display(cell))+'</td>';
     }
     h+='</tr>';
@@ -833,6 +926,7 @@ function render(){
   applySel(false);
   updateStatus();
   el.undo.disabled=!undoStack.length;
+  el.redo.disabled=!redoStack.length;
 }
 function renderTabs(){
   el.tabs.innerHTML='';
@@ -841,6 +935,8 @@ function renderTabs(){
     b.type='button'; b.className='tab'; b.textContent=n; b.setAttribute('role','tab');
     if(n===cur) b.setAttribute('aria-current','true');
     b.onclick=function(){ if(n!==cur) switchSheet(n); };
+    b.ondblclick=function(){ startRename(b,n); };
+    b.oncontextmenu=function(e){ e.preventDefault(); tabMenu(n,e.clientX,e.clientY); };
     el.tabs.appendChild(b);
   });
   var add=document.createElement('button');
@@ -883,9 +979,11 @@ function applySel(scroll){
   var td=tdAt(sel.r,sel.c);
   if(td) td.classList.add('sel');
   if(scroll){ var tf=tdAt(ext.r,ext.c); if(tf) tf.scrollIntoView({block:'nearest',inline:'nearest'}); }
-  el.addr.textContent = multi ? addrOf(b.r0,b.c0)+':'+addrOf(b.r1,b.c1) : addrOf(sel.r,sel.c);
+  el.addr.value = multi ? addrOf(b.r0,b.c0)+':'+addrOf(b.r1,b.c1) : addrOf(sel.r,sel.c);
   el.fx.value=raw(curSheet()[addrOf(sel.r,sel.c)]);
   fxOrig=el.fx.value;
+  syncTools();
+  placeFill();
   updateStatus();
 }
 function fmtNum(x){ return String(+Number(x).toPrecision(12)); }
@@ -937,7 +1035,7 @@ function markDirty(){ dirty=true; el.dirty.hidden=false; }
 function markClean(){ dirty=false; el.dirty.hidden=true; }
 
 /* ---------- editing ---------- */
-function pushUndo(u){ undoStack.push(u); if(undoStack.length>100) undoStack.shift(); }
+function pushUndo(u){ undoStack.push(u); redoStack.length=0; if(undoStack.length>100) undoStack.shift(); }
 function applyEdits(edits){
   var s=curSheet(), v=ensureView(cur), items=[], changed=false;
   edits.forEach(function(e){
@@ -1017,6 +1115,7 @@ function startEdit(r,c,initial){
   try{ td.contentEditable='plaintext-only'; }catch(e){}
   if(td.contentEditable!=='plaintext-only') td.contentEditable='true';
   td.textContent = initial!==undefined ? initial : orig;
+  $('fillh').hidden=true;
   td.focus();
   var rg=document.createRange(); rg.selectNodeContents(td); rg.collapse(false);
   var sl=window.getSelection(); sl.removeAllRanges(); sl.addRange(rg);
@@ -1030,17 +1129,39 @@ function endEdit(commit){
   if(commit) applyEdits([[e.r,e.c,text]]); else render();
   el.wrap.focus({preventScroll:true});
 }
-function undo(){
-  var u=undoStack.pop(); if(!u || !wb.Sheets[u.sheet]) { render(); return; }
-  if(editing) endEdit(false);
+function swapEntry(u){
+  var inv, s, v0, i;
   if(u.k==='cells'){
-    var s=wb.Sheets[u.sheet];
-    for(var i=u.items.length-1;i>=0;i--){ var it=u.items[i]; if(it[1]) s[it[0]]=it[1]; else delete s[it[0]]; }
-  } else { wb.Sheets[u.sheet]=u.snap; view[u.sheet]=u.view; }
+    s=wb.Sheets[u.sheet]; var items=[];
+    for(i=u.items.length-1;i>=0;i--){
+      var it=u.items[i], c0=s[it[0]];
+      items.unshift([it[0], c0?clone(c0):null]);
+      if(it[1]) s[it[0]]=it[1]; else delete s[it[0]];
+    }
+    inv={k:'cells',sheet:u.sheet,items:items};
+  } else if(u.k==='dim'){
+    s=wb.Sheets[u.sheet];
+    var key=(u.ax==='c')?'!cols':'!rows', arr=s[key]||(s[key]=[]);
+    inv={k:'dim',sheet:u.sheet,ax:u.ax,idx:u.idx,prev:arr[u.idx]?clone(arr[u.idx]):null};
+    if(u.prev) arr[u.idx]=u.prev; else delete arr[u.idx];
+  } else {
+    v0=ensureView(u.sheet);
+    inv={k:'sheet',sheet:u.sheet,snap:snapshot(wb.Sheets[u.sheet]),view:{rows:v0.rows,cols:v0.cols,limit:v0.limit}};
+    wb.Sheets[u.sheet]=u.snap; view[u.sheet]=u.view;
+  }
+  return inv;
+}
+function stepHistory(from,to){
+  var u=from.pop();
+  if(!u || !wb.Sheets[u.sheet]){ render(); return; }
+  if(editing) endEdit(false);
+  to.push(swapEntry(u));
   if(cur!==u.sheet){ cur=u.sheet; renderTabs(); }
   ext={r:sel.r,c:sel.c};
   recalc(false); markDirty(); render();
 }
+function undo(){ stepHistory(undoStack,redoStack); }
+function redo(){ stepHistory(redoStack,undoStack); }
 
 /* ---------- insert / delete rows and columns ---------- */
 function snapshot(s){ return (typeof structuredClone==='function') ? structuredClone(s) : clone(s); }
@@ -1116,11 +1237,14 @@ function addSheet(){
   var i=wb.SheetNames.length+1, name;
   do { name='工作表'+(i++); } while(wb.SheetNames.indexOf(name)>=0);
   U.book_append_sheet(wb,U.aoa_to_sheet([[]]),name);
+  prepSheet(wb.Sheets[name]);
   markDirty();
   switchSheet(name);
 }
 function install(book,name,kind){
-  wb=book; fileName=name; cur=book.SheetNames[0]; view={}; undoStack=[]; sel={r:0,c:0}; ext={r:0,c:0}; editing=null;
+  wb=book; fileName=name; cur=book.SheetNames[0]; view={}; undoStack=[]; redoStack=[]; sel={r:0,c:0}; ext={r:0,c:0}; editing=null;
+  findHits.clear(); findList=[];
+  book.SheetNames.forEach(function(n){ var sh=book.Sheets[n]; prepSheet(sh); if(!sh['!cols'] && kind!=='styled') fitAllCols(sh,500); });
   markClean();
   recalc(true);
   el.note.hidden=true;
@@ -1178,34 +1302,6 @@ function newBlank(){
   install(book,'未命名.xlsx','blank');
   el.note.hidden=true;
 }
-function makeSample(){
-  var money='#,##0.00';
-  var s=U.aoa_to_sheet([
-    ['項目','類別','數量','單價 (HKD)','小計 (HKD)'],
-    ['影印紙','文具',10,38],['墨水盒','文具',4,215],['訂書機','文具',6,29],
-    ['茶包','茶水間',12,46],['咖啡豆','茶水間',3,168],['清潔劑','清潔',5,32]
-  ]);
-  for(var r=2;r<=7;r++){
-    s['D'+r].z=money; s['D'+r].w=safeFmt(money,s['D'+r].v);
-    s['E'+r]={t:'n',f:'C'+r+'*D'+r,z:money};
-  }
-  s['A8']={t:'s',v:'合計'};
-  s['E8']={t:'n',f:'SUM(E2:E7)',z:money};
-  s['!ref']='A1:E8';
-  s['!cols']=[{wpx:120},{wpx:90},{wpx:70},{wpx:120},{wpx:130}];
-  xstab=[]; xsmap=new Map(); xscss=[]; themeHex=null;
-  var hd=internStyle({f:{b:1,c:'FFFFFF'},bg:'1C7A4B',a:{h:'center',v:'middle'}});
-  ['A1','B1','C1','D1','E1'].forEach(function(k){ s[k].xi=hd; });
-  var tot=internStyle({f:{b:1},bg:'E3F1E9',b:{top:{s:'medium',c:'1C7A4B'}}});
-  ['A8','E8'].forEach(function(k){ s[k].xi=tot; });
-  ['B8','C8','D8'].forEach(function(k){ s[k]={t:'z',xi:tot}; });
-  s['!fx']=1; s['!defw']=64; s['!freeze']={r:1,c:0};
-  s['!rows']=[{hpx:28}];
-  var book=U.book_new();
-  U.book_append_sheet(book,s,'本月開支');
-  return book;
-}
-
 /* ---------- saving ---------- */
 function nativeSave(req){
   var filename=req.filename, data=req.data;
@@ -1327,6 +1423,7 @@ function pointCell(x,y){
 }
 function updateDrag(p){
   if(!drag) return;
+  if(drag.mode==='fill'){ fillTarget(p); return; }
   var v=ensureView(cur), ne=null, ns=null;
   if(drag.mode==='cell'){
     if(p.r!==undefined||p.c!==undefined) ne={r:(p.r!==undefined?p.r:ext.r), c:(p.c!==undefined?p.c:ext.c)};
@@ -1362,12 +1459,15 @@ function startDrag(d,e){
   if(dragTimer) clearInterval(dragTimer);
   dragTimer=setInterval(function(){ dragStep(true); },40);
 }
-function stopDrag(){
-  drag=null;
+function stopDrag(commit){
+  var d=drag; drag=null;
   if(dragTimer){ clearInterval(dragTimer); dragTimer=null; }
+  if(d && d.mode==='fill') finishFill(commit===true?d:{});
 }
 el.grid.addEventListener('mousedown',function(e){
   if(e.button!==0) return;
+  var rzh=e.target.closest('[data-rz]');
+  if(rzh){ if(editing) endEdit(true); e.preventDefault(); e.stopPropagation(); startResize(rzh,e); return; }
   var td=e.target.closest('td');
   if(td){
     if(editing && editing.td===td) return;
@@ -1394,14 +1494,22 @@ el.grid.addEventListener('mousedown',function(e){
   }
 });
 document.addEventListener('mousemove',function(e){
+  if(rz){ if(e.buttons===0) endResize(); else moveResize(e); return; }
   if(!drag) return;
   if(e.buttons===0){ stopDrag(); return; }
   lastPt={x:e.clientX,y:e.clientY};
   dragStep(false);
 });
-document.addEventListener('mouseup',stopDrag);
-window.addEventListener('blur',stopDrag);
+document.addEventListener('mouseup',function(){ endResize(); stopDrag(true); });
+window.addEventListener('blur',function(){ endResize(); stopDrag(); });
 el.grid.addEventListener('dblclick',function(e){
+  var rzh=e.target.closest('[data-rz]');
+  if(rzh){
+    e.preventDefault();
+    var th=rzh.parentNode;
+    if(rzh.dataset.rz==='c') autoFitCol(+th.dataset.c); else autoFitRow(+th.dataset.r);
+    return;
+  }
   var td=e.target.closest('td'); if(!td || editing) return;
   select(+td.dataset.r,+td.dataset.c);
   startEdit(sel.r,sel.c);
@@ -1424,6 +1532,39 @@ el.wrap.addEventListener('keydown',function(e){
   if(e.target!==el.wrap) return;
   var v=ensureView(cur), mod=e.ctrlKey||e.metaKey, b0=bounds();
   if(mod && (e.key==='a'||e.key==='A')){ e.preventDefault(); selectAll(); return; }
+  var kl=e.key.length===1?e.key.toLowerCase():e.key;
+  if(mod && !e.altKey){
+    var hit=true;
+    if(kl==='b') fmtCmd('bold');
+    else if(kl==='i') fmtCmd('italic');
+    else if(kl==='u') fmtCmd('underline');
+    else if(kl==='d') fillByKey('down');
+    else if(kl==='r') fillByKey('right');
+    else if(kl==='f') openFind(false);
+    else if(kl==='h') openFind(true);
+    else if(kl==='y'||(kl==='z'&&e.shiftKey)) redo();
+    else if(kl==='Home'){ select(0,0); }
+    else if(kl==='End'){ var lu=lastUsedCell(); if(e.shiftKey) extendTo(lu.r,lu.c); else select(lu.r,lu.c); }
+    else if(kl==='ArrowUp'||kl==='ArrowDown'||kl==='ArrowLeft'||kl==='ArrowRight'){
+      var dr=kl==='ArrowUp'?-1:(kl==='ArrowDown'?1:0), dc=kl==='ArrowLeft'?-1:(kl==='ArrowRight'?1:0);
+      var from=e.shiftKey?ext:sel, tg=jumpTarget(from.r,from.c,dr,dc);
+      if(e.shiftKey) extendTo(tg.r,tg.c); else select(tg.r,tg.c);
+    }
+    else hit=false;
+    if(hit){ e.preventDefault(); return; }
+  }
+  if(e.key==='ContextMenu'||(e.key==='F10'&&e.shiftKey)){
+    e.preventDefault();
+    var ctd=tdAt(sel.r,sel.c), cr=ctd?ctd.getBoundingClientRect():el.wrap.getBoundingClientRect();
+    showMenu(cellMenuItems(),cr.left+8,cr.bottom); return;
+  }
+  if(e.key==='PageDown'||e.key==='PageUp'){
+    e.preventDefault();
+    var pg=pageRows()*(e.key==='PageDown'?1:-1), nr2=Math.max(0,sel.r+pg);
+    var vv=ensureView(cur); if(nr2>=vv.rows) vv.rows=nr2+1;
+    if(e.shiftKey) extendTo(Math.max(0,ext.r+pg),ext.c); else select(nr2,sel.c);
+    return;
+  }
   if(e.key===' ' && mod){ e.preventDefault(); selectCols(b0.c0,b0.c1); return; }
   if(e.key===' ' && e.shiftKey){ e.preventDefault(); selectRows(b0.r0,b0.r1); return; }
   switch(e.key){
@@ -1445,18 +1586,26 @@ el.wrap.addEventListener('keydown',function(e){
 document.addEventListener('keydown',function(e){
   var mod=e.ctrlKey||e.metaKey;
   if(mod && (e.key==='s'||e.key==='S')){ e.preventDefault(); saveXlsx(); }
-  else if(mod && (e.key==='z'||e.key==='Z') && !e.shiftKey && document.activeElement!==el.fx && !editing){ e.preventDefault(); undo(); }
+  else if(mod && !e.altKey && !editing){
+    var k=e.key.toLowerCase(), tf=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if(k==='f'){ e.preventDefault(); openFind(false); }
+    else if(k==='h'){ e.preventDefault(); openFind(true); }
+    else if(!tf && k==='z' && !e.shiftKey){ e.preventDefault(); undo(); }
+    else if(!tf && (k==='y' || (k==='z' && e.shiftKey))){ e.preventDefault(); redo(); }
+  }
+  else if(e.key==='Escape' && !menuEl.hidden){ closeMenus(); }
 });
+function inTextField(){ return /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement===el.fx; }
 document.addEventListener('copy',function(e){
-  if(editing || document.activeElement===el.fx) return;
-  e.clipboardData.setData('text/plain',rangeText());
+  if(editing || inTextField()) return;
+  e.clipboardData.setData('text/plain',copyRange(false));
   e.preventDefault();
 });
 document.addEventListener('cut',function(e){
-  if(editing || document.activeElement===el.fx) return;
-  e.clipboardData.setData('text/plain',rangeText());
+  if(editing || inTextField()) return;
+  e.clipboardData.setData('text/plain',copyRange(true));
   e.preventDefault();
-  clearRange();
+  deleteCells();
 });
 document.addEventListener('paste',function(e){
   if(document.activeElement===el.fx) return;
@@ -1464,7 +1613,7 @@ document.addEventListener('paste',function(e){
   if(editing){ e.preventDefault(); document.execCommand('insertText',false,text.replace(/\r?\n/g,' ')); return; }
   if(document.activeElement!==el.wrap) return;
   e.preventDefault();
-  pasteBlock(text);
+  pasteAny(text);
 });
 el.fx.addEventListener('focus',function(){ fxCell={r:sel.r,c:sel.c}; fxOrig=el.fx.value; });
 el.fx.addEventListener('blur',commitFx);
@@ -1505,11 +1654,1050 @@ el.app.addEventListener('drop',function(e){
   if(f) guard(function(){ loadFile(f); });
 });
 
+/* ================= feature block: formatting, menus, resize, fill, find, sort ================= */
+var MAC=/Mac|iPhone|iPad/.test(navigator.platform||''), MOD=MAC?'⌘':'Ctrl+';
+var fmtBtns={};
+document.querySelectorAll('[data-fmt]').forEach(function(b){ fmtBtns[b.dataset.fmt]=b; });
+var lastFill='FFFF00', lastColor='FF0000';
+var PAL=['000000','434343','666666','999999','B7B7B7','CCCCCC','D9D9D9','EFEFEF','F3F3F3','FFFFFF',
+  '980000','FF0000','FF9900','FFFF00','00FF00','00FFFF','4A86E8','0000FF','9900FF','FF00FF',
+  'E6B8AF','F4CCCC','FCE5CD','FFF2CC','D9EAD3','D0E0E3','C9DAF8','CFE2F3','D9D2E9','EAD1DC',
+  'DD7E6B','EA9999','F9CB9C','FFE599','B6D7A8','A2C4C9','A4C2F4','9FC5E8','B4A7D6','D5A6BD',
+  'CC4125','E06666','F6B26B','FFD966','93C47D','76A5AF','6D9EEB','6FA8DC','8E7CC3','C27BA0'];
+var NUMFMTS=[
+  ['通用格式','General'],
+  ['數字 1234.56','0.00'],
+  ['整數 1235','0'],
+  ['千分位 1,234.56','#,##0.00'],
+  ['千分位整數 1,235','#,##0'],
+  ['貨幣 HK$1,234.56','"HK$"#,##0.00'],
+  ['會計 負數括號','#,##0.00;(#,##0.00)'],
+  ['百分比 12%','0%'],
+  ['百分比 12.34%','0.00%'],
+  ['日期 2026-12-23','yyyy-mm-dd'],
+  ['日期 23/12/2026','dd/mm/yyyy'],
+  ['時間 13:45','hh:mm'],
+  ['科學記號 1.23E+03','0.00E+00']
+];
+function prepSheet(s){ if(s['!fx']===undefined) s['!fx']=1; if(s['!defw']===undefined) s['!defw']=64; }
+function rowHOf(s,r){
+  var ro=(s['!rows']||[])[r], hh=20;
+  if(ro){ if(ro.hpx) hh=ro.hpx; else if(ro.hpt) hh=ro.hpt*4/3; }
+  return Math.max(14,Math.round(hh));
+}
+function pushSheetUndo(){
+  var s=curSheet(), v=ensureView(cur);
+  pushUndo({k:'sheet',sheet:cur,snap:snapshot(s),view:{rows:v.rows,cols:v.cols,limit:v.limit}});
+}
+
+/* ---------- popup menu and colour palette ---------- */
+function closeMenus(){ menuEl.hidden=true; palEl.hidden=true; }
+function showMenu(items,x,y){
+  menuEl.innerHTML='';
+  items.forEach(function(it){
+    if(it==='-'){ menuEl.appendChild(document.createElement('hr')); return; }
+    var b=document.createElement('button'); b.type='button'; b.setAttribute('role','menuitem');
+    var l=document.createElement('span'); l.textContent=it.label; b.appendChild(l);
+    if(it.hint){ var h=document.createElement('span'); h.className='hint'; h.textContent=it.hint; b.appendChild(h); }
+    if(it.disabled) b.disabled=true;
+    b.onclick=function(){ closeMenus(); el.wrap.focus({preventScroll:true}); if(it.fn) it.fn(); };
+    menuEl.appendChild(b);
+  });
+  palEl.hidden=true; menuEl.hidden=false;
+  var w=menuEl.offsetWidth, h2=menuEl.offsetHeight;
+  menuEl.style.left=Math.max(4,Math.min(x,window.innerWidth-w-4))+'px';
+  menuEl.style.top=Math.max(4,Math.min(y,window.innerHeight-h2-4))+'px';
+  var first=menuEl.querySelector('button:not(:disabled)');
+  if(first) first.focus({preventScroll:true});
+}
+function menuAt(btn,items){ var r=btn.getBoundingClientRect(); showMenu(items,r.left,r.bottom+2); }
+menuEl.addEventListener('keydown',function(e){
+  var bs=Array.prototype.filter.call(menuEl.querySelectorAll('button'),function(b){ return !b.disabled; });
+  var i=bs.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){ e.preventDefault(); if(bs.length) bs[(i+1)%bs.length].focus(); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); if(bs.length) bs[(i-1+bs.length)%bs.length].focus(); }
+  else if(e.key==='Escape'||e.key==='Tab'){ e.preventDefault(); closeMenus(); el.wrap.focus({preventScroll:true}); }
+});
+document.addEventListener('mousedown',function(e){
+  if(!menuEl.hidden && !menuEl.contains(e.target)) menuEl.hidden=true;
+  if(!palEl.hidden && !palEl.contains(e.target)) palEl.hidden=true;
+},true);
+el.wrap.addEventListener('scroll',closeMenus);
+window.addEventListener('blur',closeMenus);
+
+function updateSwatches(){ $('swFill').style.background='#'+lastFill; $('swColor').style.background='#'+lastColor; }
+function showPalette(btn,which){
+  palEl.innerHTML='';
+  var g=document.createElement('div'); g.className='palgrid';
+  function pick(hex){
+    palEl.hidden=true;
+    if(hex){ if(which==='fill') lastFill=hex; else lastColor=hex; updateSwatches(); }
+    fmtCmd(which==='fill'?'fill':'color',hex);
+    el.wrap.focus({preventScroll:true});
+  }
+  PAL.forEach(function(hex){
+    var b=document.createElement('button'); b.type='button'; b.className='sw';
+    b.style.background='#'+hex; b.title='#'+hex; b.setAttribute('aria-label','#'+hex);
+    b.onclick=function(){ pick(hex); };
+    g.appendChild(b);
+  });
+  palEl.appendChild(g);
+  var row=document.createElement('div'); row.className='palrow';
+  var none=document.createElement('button'); none.type='button'; none.className='btn';
+  none.textContent= which==='fill' ? '無填色' : '自動(預設)'; none.onclick=function(){ pick(null); };
+  var more=document.createElement('button'); more.type='button'; more.className='btn'; more.textContent='自訂顏色…';
+  more.onclick=function(){
+    palEl.hidden=true;
+    colorIn.value='#'+(which==='fill'?lastFill:lastColor).toLowerCase();
+    colorIn.onchange=function(){ pick(colorIn.value.slice(1).toUpperCase()); };
+    colorIn.click();
+  };
+  row.appendChild(none); row.appendChild(more); palEl.appendChild(row);
+  menuEl.hidden=true; palEl.hidden=false;
+  var r=btn.getBoundingClientRect();
+  palEl.style.left=Math.max(4,Math.min(r.left,window.innerWidth-palEl.offsetWidth-4))+'px';
+  palEl.style.top=Math.min(r.bottom+2,window.innerHeight-palEl.offsetHeight-4)+'px';
+}
+
+/* ---------- formatting ---------- */
+function styleOf(cell){ return (cell && cell.xi!==undefined && xstab[cell.xi]) ? clone(xstab[cell.xi]) : {}; }
+function tidyStyle(st){
+  ['f','a'].forEach(function(g){
+    if(!st[g]) return;
+    Object.keys(st[g]).forEach(function(k){ var x=st[g][k]; if(x===undefined||x===null||x===false||x==='') delete st[g][k]; });
+    if(!Object.keys(st[g]).length) delete st[g];
+  });
+  if(st.b && !Object.keys(st.b).length) delete st.b;
+  if(!st.bg) delete st.bg;
+  if(!st.z) delete st.z;
+  return st;
+}
+function applyStyle(b,fn,margin){
+  var s=curSheet(), m=margin||0, items=[], r, c;
+  var r0=Math.max(0,b.r0-m), c0=Math.max(0,b.c0-m), r1=b.r1+m, c1=Math.min(MAXC-1,b.c1+m);
+  if((r1-r0+1)*(c1-c0+1)>60000){ setStatus('選取範圍太大,請縮小範圍後再試'); return false; }
+  for(r=r0;r<=r1;r++) for(c=c0;c<=c1;c++){
+    var a=addrOf(r,c), prev=s[a], st=styleOf(prev);
+    var before=JSON.stringify(st), zBefore=prev?prev.z:undefined, snap=prev?clone(prev):null;
+    fn(st,r,c,prev);
+    tidyStyle(st);
+    if(before===JSON.stringify(st) && !(prev && prev.z!==zBefore)) continue;
+    items.push([a,snap]);
+    var xi=Object.keys(st).length ? internStyle(st) : undefined;
+    if(prev){
+      if(xi===undefined) delete prev.xi; else prev.xi=xi;
+      if(prev.t==='n' && prev.v!==undefined) finalize(prev);
+      if(prev.t==='z' && xi===undefined) delete s[a];
+    } else if(xi!==undefined){
+      s[a]={t:'z',xi:xi}; extendRef(s,r,c);
+    }
+  }
+  if(!items.length) return false;
+  pushUndo({k:'cells',sheet:cur,items:items});
+  recalc(false); markDirty(); render();
+  return true;
+}
+function adjDecimals(z,delta,sample){
+  if(!z || z==='General'){
+    var dec=0;
+    if(typeof sample==='number'){ var m=String(+sample.toPrecision(12)).split('.')[1]; dec=m?m.length:0; }
+    dec=Math.max(0,dec+delta);
+    return dec ? '0.'+new Array(dec+1).join('0') : '0';
+  }
+  if(isDateFmt(z)) return z;
+  var quoted=[], masked=z.replace(/"[^"]*"/g,function(q){ quoted.push(q); return '\u0001'+(quoted.length-1)+'\u0001'; });
+  var mm=masked.match(/[#0?][#0?,]*(?:\.([0#?]*))?/);
+  if(!mm) return z;
+  var nd=Math.max(0,(mm[1]?mm[1].length:0)+delta), intPart=mm[0].split('.')[0];
+  var rep2=intPart+(nd?'.'+new Array(nd+1).join('0'):'');
+  masked=masked.replace(mm[0],rep2);
+  return masked.replace(/\u0001(\d+)\u0001/g,function(_,i){ return quoted[+i]; });
+}
+function fmtCmd(name,arg){
+  var b=bounds(), s=curSheet(), cell0=s[addrOf(sel.r,sel.c)], st0=styleOf(cell0), f0=st0.f||{}, a0=st0.a||{};
+  switch(name){
+    case 'bold': case 'italic': case 'underline': case 'strike': {
+      var key={bold:'b',italic:'i',underline:'u',strike:'s'}[name], on=!f0[key];
+      applyStyle(b,function(st){ st.f=st.f||{}; if(on) st.f[key]=1; else delete st.f[key]; });
+      break; }
+    case 'size': applyStyle(b,function(st){ st.f=st.f||{}; st.f.sz=arg; }); break;
+    case 'fill': applyStyle(b,function(st){ if(arg) st.bg=arg; else delete st.bg; }); break;
+    case 'color': applyStyle(b,function(st){ st.f=st.f||{}; if(arg) st.f.c=arg; else delete st.f.c; }); break;
+    case 'alignL': case 'alignC': case 'alignR': {
+      var h={alignL:'left',alignC:'center',alignR:'right'}[name], off=(a0.h===h);
+      applyStyle(b,function(st){ st.a=st.a||{}; if(off) delete st.a.h; else st.a.h=h; });
+      break; }
+    case 'valign': applyStyle(b,function(st){ st.a=st.a||{}; if(arg==='bottom') delete st.a.v; else st.a.v=arg; }); break;
+    case 'wrap': {
+      var wo=!a0.w;
+      applyStyle(b,function(st){ st.a=st.a||{}; if(wo) st.a.w=1; else delete st.a.w; });
+      break; }
+    case 'numfmt':
+      applyStyle(b,function(st,r,c,cell){
+        if(arg==='General'){ delete st.z; if(cell) delete cell.z; }
+        else { st.z=arg; if(cell && cell.t!=='z') cell.z=arg; }
+      });
+      break;
+    case 'decInc': case 'decDec': {
+      var z0=(cell0&&cell0.z)||st0.z, nz=adjDecimals(z0,name==='decInc'?1:-1,cell0&&cell0.v);
+      applyStyle(b,function(st,r,c,cell){ st.z=nz; if(cell && cell.t!=='z') cell.z=nz; });
+      break; }
+    case 'clear':
+      applyStyle(b,function(st,r,c,cell){ Object.keys(st).forEach(function(k){ delete st[k]; }); if(cell) delete cell.z; });
+      break;
+  }
+  syncTools();
+}
+function borderCmd(kind){
+  var b=bounds();
+  var top=/^(all|outer|thick|top|none)$/.test(kind), bot=/^(all|outer|thick|bottom|none)$/.test(kind);
+  var lef=/^(all|outer|thick|left|none)$/.test(kind), rig=/^(all|outer|thick|right|none)$/.test(kind);
+  function mk(st){ return {s:st,c:'000000'}; }
+  applyStyle(b,function(st,r,c){
+    var inside=(r>=b.r0&&r<=b.r1&&c>=b.c0&&c<=b.c1), bd=st.b||(st.b={});
+    if(inside){
+      var isT=r===b.r0, isB=r===b.r1, isL=c===b.c0, isR=c===b.c1, line=(kind==='thick')?'medium':'thin';
+      switch(kind){
+        case 'all': bd.top=mk('thin'); bd.bottom=mk('thin'); bd.left=mk('thin'); bd.right=mk('thin'); break;
+        case 'outer': case 'thick':
+          if(isT) bd.top=mk(line); if(isB) bd.bottom=mk(line); if(isL) bd.left=mk(line); if(isR) bd.right=mk(line); break;
+        case 'top': if(isT) bd.top=mk('thin'); break;
+        case 'bottom': if(isB) bd.bottom=mk('thin'); break;
+        case 'left': if(isL) bd.left=mk('thin'); break;
+        case 'right': if(isR) bd.right=mk('thin'); break;
+        case 'none': delete bd.top; delete bd.bottom; delete bd.left; delete bd.right; break;
+      }
+    } else {
+      if(c>=b.c0&&c<=b.c1){ if(r===b.r0-1&&top) delete bd.bottom; if(r===b.r1+1&&bot) delete bd.top; }
+      if(r>=b.r0&&r<=b.r1){ if(c===b.c0-1&&lef) delete bd.right; if(c===b.c1+1&&rig) delete bd.left; }
+    }
+  },1);
+}
+function mergeAt(s,r,c){
+  var ms=s['!merges']||[];
+  for(var i=0;i<ms.length;i++){ var m=ms[i]; if(r>=m.s.r&&r<=m.e.r&&c>=m.s.c&&c<=m.e.c) return i; }
+  return -1;
+}
+function mergeCmd(){
+  var b=bounds(), s=curSheet(), ms=s['!merges']||[], exact=-1, i;
+  for(i=0;i<ms.length;i++){ var m=ms[i]; if(m.s.r===b.r0&&m.s.c===b.c0&&m.e.r===b.r1&&m.e.c===b.c1) exact=i; }
+  if(exact<0 && mergeAt(s,sel.r,sel.c)>=0 && b.r0===b.r1 && b.c0===b.c1) exact=mergeAt(s,sel.r,sel.c);
+  if(exact>=0){
+    pushSheetUndo(); ms.splice(exact,1); s['!merges']=ms; markDirty(); render(); setStatus('已取消合併'); return;
+  }
+  if(b.r0===b.r1&&b.c0===b.c1){ setStatus('請先選取要合併的多個儲存格'); return; }
+  if(b.c1>=MAXC){ setStatus('範圍超出欄數上限'); return; }
+  pushSheetUndo();
+  s['!merges']=ms.filter(function(m){ return m.e.r<b.r0||m.s.r>b.r1||m.e.c<b.c0||m.s.c>b.c1; });
+  s['!merges'].push({s:{r:b.r0,c:b.c0},e:{r:b.r1,c:b.c1}});
+  var lost=0;
+  for(var r=b.r0;r<=b.r1;r++) for(var c=b.c0;c<=b.c1;c++){
+    if(r===b.r0&&c===b.c0) continue;
+    var a=addrOf(r,c), x=s[a];
+    if(x){ if(x.t!=='z' && (x.v!==undefined||x.f)) lost++; if(x.xi!==undefined) s[a]={t:'z',xi:x.xi}; else delete s[a]; }
+  }
+  var tl=s[addrOf(b.r0,b.c0)], st=styleOf(tl);
+  if(!st.a||!st.a.h){
+    st.a=st.a||{}; st.a.h='center'; tidyStyle(st);
+    var xi=internStyle(st);
+    if(tl) tl.xi=xi; else { s[addrOf(b.r0,b.c0)]={t:'z',xi:xi}; extendRef(s,b.r0,b.c0); }
+  }
+  recalc(false); markDirty(); render();
+  setStatus(lost?'已合併,只保留左上角的內容':'已合併儲存格');
+}
+function freezeCmd(kind){
+  var f=null;
+  if(kind==='row') f={r:1,c:0}; else if(kind==='col') f={r:0,c:1};
+  else if(kind==='sel'){
+    if(sel.r===0&&sel.c===0){ setStatus('請先選取要凍結位置的右下方儲存格(例如 B2 會凍結第 1 列和 A 欄)'); return; }
+    f={r:sel.r,c:sel.c};
+  }
+  pushSheetUndo();
+  var s=curSheet();
+  if(f) s['!freeze']=f; else delete s['!freeze'];
+  markDirty(); render();
+  setStatus(f?'已凍結窗格':'已取消凍結');
+}
+function isMergedSel(){
+  var s=curSheet(); return mergeAt(s,sel.r,sel.c)>=0;
+}
+function syncTools(){
+  if(!wb) return;
+  var s=curSheet(), cell=s[addrOf(sel.r,sel.c)], st=(cell&&cell.xi!==undefined&&xstab[cell.xi])||{}, f=st.f||{}, a=st.a||{};
+  var on={bold:!!f.b,italic:!!f.i,underline:!!f.u,strike:!!f.s,alignL:a.h==='left',alignC:a.h==='center',alignR:a.h==='right',wrap:!!a.w,merge:isMergedSel()};
+  Object.keys(on).forEach(function(k){
+    var b=fmtBtns[k]; if(!b) return;
+    b.classList.toggle('on',on[k]); b.setAttribute('aria-pressed',on[k]?'true':'false');
+  });
+  var sz=String(Math.round(f.sz||11)), fs=$('fsz');
+  if(!fs.querySelector('option[value="'+sz+'"]')){
+    var o=document.createElement('option'); o.value=sz; o.textContent=sz;
+    var opts=fs.options, placed=false;
+    for(var i=0;i<opts.length;i++){ if(+opts[i].value>+sz){ fs.insertBefore(o,opts[i]); placed=true; break; } }
+    if(!placed) fs.appendChild(o);
+  }
+  fs.value=sz;
+}
+function clearFormats(){ fmtCmd('clear'); }
+function deleteCells(){
+  var b=bounds(), s=curSheet(), items=[];
+  cellsInRange(b).forEach(function(a){ var k=addrOf(a.r,a.c); items.push([k,clone(s[k])]); delete s[k]; });
+  if(!items.length) return;
+  pushUndo({k:'cells',sheet:cur,items:items});
+  recalc(false); markDirty(); render();
+}
+
+/* toolbar wiring */
+$('fmtbar').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.fmt){
+    if(b.dataset.fmt==='merge') mergeCmd(); else fmtCmd(b.dataset.fmt);
+    el.wrap.focus({preventScroll:true}); return;
+  }
+  switch(b.id){
+    case 'btnFill': fmtCmd('fill',lastFill); break;
+    case 'btnFillMore': showPalette(b.parentNode,'fill'); return;
+    case 'btnColor': fmtCmd('color',lastColor); break;
+    case 'btnColorMore': showPalette(b.parentNode,'color'); return;
+    case 'btnBorder':
+      menuAt(b,[
+        {label:'全部框線',fn:function(){ borderCmd('all'); }},
+        {label:'外框',fn:function(){ borderCmd('outer'); }},
+        {label:'粗外框',fn:function(){ borderCmd('thick'); }},
+        '-',
+        {label:'上框線',fn:function(){ borderCmd('top'); }},
+        {label:'下框線',fn:function(){ borderCmd('bottom'); }},
+        {label:'左框線',fn:function(){ borderCmd('left'); }},
+        {label:'右框線',fn:function(){ borderCmd('right'); }},
+        '-',
+        {label:'無框線',fn:function(){ borderCmd('none'); }}
+      ]); return;
+    case 'btnVAlign':
+      menuAt(b,[
+        {label:'靠上',fn:function(){ fmtCmd('valign','top'); }},
+        {label:'置中',fn:function(){ fmtCmd('valign','middle'); }},
+        {label:'靠下(預設)',fn:function(){ fmtCmd('valign','bottom'); }}
+      ]); return;
+    case 'btnNumFmt':
+      menuAt(b,NUMFMTS.map(function(x){ return {label:x[0],fn:function(){ fmtCmd('numfmt',x[1]); }}; })); return;
+  }
+  el.wrap.focus({preventScroll:true});
+});
+$('fsz').addEventListener('change',function(){ fmtCmd('size',+this.value); el.wrap.focus({preventScroll:true}); });
+$('btnRedo').addEventListener('click',function(){ redo(); el.wrap.focus({preventScroll:true}); });
+$('btnFind').addEventListener('click',function(){ openFind(false); });
+$('btnSort').addEventListener('click',function(){
+  menuAt(this,[{label:'由 A 到 Z 排序(小到大)',fn:function(){ sortCmd(true); }},{label:'由 Z 到 A 排序(大到小)',fn:function(){ sortCmd(false); }}]);
+});
+$('btnFreeze').addEventListener('click',function(){
+  var has=!!curSheet()['!freeze'];
+  menuAt(this,[
+    {label:'凍結首列',fn:function(){ freezeCmd('row'); }},
+    {label:'凍結首欄',fn:function(){ freezeCmd('col'); }},
+    {label:'凍結目前位置的上方和左方',fn:function(){ freezeCmd('sel'); }},
+    '-',
+    {label:'取消凍結窗格',disabled:!has,fn:function(){ freezeCmd('none'); }}
+  ]);
+});
+updateSwatches();
+
+/* ---------- column and row sizing ---------- */
+var measureCtx=null, baseFont='';
+function textWidth(txt,st){
+  if(!measureCtx){ measureCtx=document.createElement('canvas').getContext('2d'); baseFont=getComputedStyle(document.body).fontFamily; }
+  var f=(st&&st.f)||{}, px=Math.round((f.sz||11)*4/3*10)/10;
+  measureCtx.font=(f.i?'italic ':'')+(f.b?'700 ':'400 ')+px+'px '+baseFont;
+  return measureCtx.measureText(txt).width;
+}
+function calcColFit(s,c,maxRows){
+  var rg=s['!ref']?U.decode_range(s['!ref']):null; if(!rg) return null;
+  var merged=s['!merges']||[], maxw=0, last=Math.min(rg.e.r,maxRows||20000), r, i;
+  for(r=rg.s.r;r<=last;r++){
+    var cell=s[addrOf(r,c)]; if(!cell||cell.t==='z') continue;
+    var txt=display(cell); if(!txt) continue;
+    var st=cell.xi!==undefined?xstab[cell.xi]:null;
+    if(st&&st.a&&st.a.w) continue;
+    var skip=false;
+    for(i=0;i<merged.length;i++){ var m=merged[i]; if(r>=m.s.r&&r<=m.e.r&&c>=m.s.c&&c<=m.e.c){ skip=true; break; } }
+    if(skip) continue;
+    var w=textWidth(txt,st)+(st&&st.a&&st.a.i?st.a.i*9:0);
+    if(w>maxw) maxw=w;
+  }
+  if(!maxw) return null;
+  return Math.max(40,Math.min(400,Math.ceil(maxw+20)));
+}
+function fitAllCols(s,maxRows){
+  var rg=s['!ref']?U.decode_range(s['!ref']):null; if(!rg) return;
+  var cols=s['!cols']=s['!cols']||[];
+  for(var c=0;c<=Math.min(rg.e.c,MAXC-1);c++){
+    var w=calcColFit(s,c,maxRows);
+    if(w) cols[c]=Object.assign({},cols[c]||{},{wpx:w});
+  }
+}
+function calcRowFit(s,r){
+  var rg=s['!ref']?U.decode_range(s['!ref']):null, h=20; if(!rg) return h;
+  for(var c=rg.s.c;c<=Math.min(rg.e.c,MAXC-1);c++){
+    var cell=s[addrOf(r,c)]; if(!cell||cell.t==='z') continue;
+    var st=cell.xi!==undefined?xstab[cell.xi]:null, f=(st&&st.f)||{}, px=(f.sz||11)*4/3, lh=Math.ceil(px*1.25);
+    var txt=display(cell), lines=1;
+    if(st&&st.a&&st.a.w&&txt){
+      var avail=colW((s['!cols']||[])[c],s['!defw'])-16; lines=0;
+      txt.split('\n').forEach(function(par){
+        var wsum=0, n=1;
+        for(var i=0;i<par.length;i++){
+          var cw=textWidth(par.charAt(i),st);
+          if(wsum+cw>avail && wsum>0){ n++; wsum=cw; } else wsum+=cw;
+        }
+        lines+=n;
+      });
+    }
+    h=Math.max(h,lines*lh+4);
+  }
+  return Math.min(400,h);
+}
+function commitDim(ax,targets,size){
+  var s=curSheet(), key=(ax==='c')?'!cols':'!rows';
+  if(targets.length>1) pushSheetUndo();
+  else { var a0=s[key]||[]; pushUndo({k:'dim',sheet:cur,ax:ax,idx:targets[0],prev:a0[targets[0]]?clone(a0[targets[0]]):null}); }
+  var arr=s[key]||(s[key]=[]);
+  targets.forEach(function(t){
+    var o=Object.assign({},arr[t]||{});
+    if(ax==='c'){ o.wpx=Math.round(size); delete o.wch; delete o.width; }
+    else { size=Math.round(size); o.hpx=size; o.hpt=size*0.75; }
+    arr[t]=o;
+  });
+  markDirty(); render();
+}
+function wholeColsSelected(b){ return b.r0===0 && b.r1>=ensureView(cur).rows-1; }
+function wholeRowsSelected(b){ return b.c0===0 && b.c1>=ensureView(cur).cols-1; }
+function startResize(h,e){
+  var ax=h.dataset.rz, th=h.parentNode, idx=+(ax==='c'?th.dataset.c:th.dataset.r), s=curSheet(), b=bounds(), targets=[idx], i;
+  var size = ax==='c' ? colW((s['!cols']||[])[idx],s['!defw']) : rowHOf(s,idx);
+  if(ax==='c' && idx>=b.c0 && idx<=b.c1 && b.c1>b.c0 && wholeColsSelected(b)){ targets=[]; for(i=b.c0;i<=b.c1;i++) targets.push(i); }
+  if(ax==='r' && idx>=b.r0 && idx<=b.r1 && b.r1>b.r0 && wholeRowsSelected(b)){ targets=[]; for(i=b.r0;i<=b.r1;i++) targets.push(i); }
+  rz={ax:ax,idx:idx,start:(ax==='c'?e.clientX:e.clientY),size:size,cur:size,targets:targets,tw:parseFloat(el.grid.style.width)||0};
+  document.body.classList.add('resizing-'+ax);
+}
+function moveResize(e){
+  rz.moved=true;
+  var d=(rz.ax==='c'?e.clientX:e.clientY)-rz.start;
+  rz.cur=Math.max(rz.ax==='c'?14:10,Math.min(rz.ax==='c'?500:400,rz.size+d));
+  if(rz.ax==='c'){
+    var cols=el.grid.querySelectorAll('colgroup col');
+    rz.targets.forEach(function(t){ if(cols[t+1]) cols[t+1].style.width=rz.cur+'px'; });
+    el.grid.style.width=(rz.tw+(rz.cur-rz.size)*rz.targets.length)+'px';
+  } else {
+    var rows=el.grid.tBodies[0].rows;
+    rz.targets.forEach(function(t){ if(rows[t]) rows[t].style.height=rz.cur+'px'; });
+  }
+}
+function endResize(){
+  if(!rz) return;
+  var r=rz; rz=null;
+  document.body.classList.remove('resizing-c','resizing-r');
+  if(Math.round(r.cur)!==Math.round(r.size)) commitDim(r.ax,r.targets,r.cur);
+  else if(r.moved) render();
+}
+function autoFitCol(c){
+  var s=curSheet(), b=bounds(), w=calcColFit(s,c,20000), targets=[c], i;
+  if(w===null) w=s['!defw']||64;
+  if(wholeColsSelected(b) && c>=b.c0 && c<=b.c1 && b.c1>b.c0){ targets=[]; for(i=b.c0;i<=b.c1;i++) targets.push(i); }
+  commitDim('c',targets,w);
+}
+function autoFitRow(r){
+  var s=curSheet(); commitDim('r',[r],calcRowFit(s,r));
+}
+
+/* ---------- fill handle ---------- */
+function placeFill(){
+  var h=$('fillh');
+  if(editing||!wb){ h.hidden=true; return; }
+  var b=bounds(), td=tdAt(b.r1,b.c1);
+  if(!td){ h.hidden=true; return; }
+  var wr=el.wrap.getBoundingClientRect(), tr=td.getBoundingClientRect();
+  h.style.left=(tr.right-wr.left-el.wrap.clientLeft+el.wrap.scrollLeft-5)+'px';
+  h.style.top=(tr.bottom-wr.top-el.wrap.clientTop+el.wrap.scrollTop-5)+'px';
+  h.hidden=false;
+}
+function showFillBox(T){
+  var fb=$('fillbox');
+  if(!T){ fb.hidden=true; return; }
+  var a=tdAt(T.r0,T.c0), z=tdAt(T.r1,T.c1);
+  if(!a||!z){ fb.hidden=true; return; }
+  var wr=el.wrap.getBoundingClientRect(), ra=a.getBoundingClientRect(), rb=z.getBoundingClientRect();
+  fb.style.left=(ra.left-wr.left-el.wrap.clientLeft+el.wrap.scrollLeft)+'px';
+  fb.style.top=(ra.top-wr.top-el.wrap.clientTop+el.wrap.scrollTop)+'px';
+  fb.style.width=(rb.right-ra.left)+'px';
+  fb.style.height=(rb.bottom-ra.top)+'px';
+  fb.hidden=false;
+}
+function moveFormula(f,dr,dc){
+  var re=/("(?:[^"]|"")*")|(?<![A-Za-z0-9_.!$])(\$?)([A-Za-z]{1,3})(\$?)(\d+)(?::(\$?)([A-Za-z]{1,3})(\$?)(\d+))?(?![A-Za-z0-9_(!.])/g;
+  return f.replace(re,function(m,str,d1,c1,d2,r1,d3,c2,d4,r2){
+    if(str) return str;
+    function one(dcol,c,drow,r){
+      var ci=U.decode_col(c.toUpperCase()), ri=parseInt(r,10)-1;
+      if(!dcol) ci+=dc; if(!drow) ri+=dr;
+      if(ci<0||ri<0) return null;
+      return dcol+U.encode_col(ci)+drow+(ri+1);
+    }
+    var a=one(d1,c1,d2,r1); if(a===null) return '#REF!';
+    if(c2===undefined) return a;
+    var b2=one(d3,c2,d4,r2); return b2===null?'#REF!':a+':'+b2;
+  });
+}
+function seriesOf(cells){
+  var n=cells.length, i;
+  if(!n) return null;
+  var allNum=true, allTxt=true;
+  for(i=0;i<n;i++){
+    var c=cells[i];
+    if(!c||c.f||c.t==='z'||c.t==='e'||c.t==='b') return null;
+    if(c.t!=='n') allNum=false;
+    if(c.t!=='s') allTxt=false;
+  }
+  if(allNum){
+    if(n===1) return isDateFmt(cells[0].z) ? {kind:'num',step:1,last:cells[0].v} : null;
+    var d=cells[1].v-cells[0].v, ok=true;
+    for(i=2;i<n;i++) if(Math.abs((cells[i].v-cells[i-1].v)-d)>1e-9*Math.max(1,Math.abs(d))) ok=false;
+    return ok ? {kind:'num',step:d,last:cells[n-1].v} : null;
+  }
+  if(allTxt){
+    var nums=[], prefix=null;
+    for(i=0;i<n;i++){
+      var m=String(cells[i].v).match(/^(.*?)(\d+)$/);
+      if(!m) return null;
+      if(prefix===null) prefix=m[1]; else if(prefix!==m[1]) return null;
+      nums.push(m[2]);
+    }
+    var vals=nums.map(Number), st=1;
+    if(n>=2){ st=vals[1]-vals[0]; for(i=2;i<n;i++) if(vals[i]-vals[i-1]!==st) return null; }
+    var lastS=nums[n-1];
+    return {kind:'txt',prefix:prefix,step:st,last:vals[n-1],pad:lastS.length,zero:(lastS.charAt(0)==='0'&&lastS.length>1)};
+  }
+  return null;
+}
+function fillCell(base,ser,k,dr,dc){
+  if(!base) return null;
+  var nc=clone(base);
+  if(base.f){ nc.f=moveFormula(base.f,dr,dc); delete nc.v; delete nc.w; }
+  else if(ser && ser.kind==='num'){ nc.v=ser.last+ser.step*k; finalize(nc); }
+  else if(ser && ser.kind==='txt'){
+    var nv=ser.last+ser.step*k;
+    if(nv>=0){ var t=String(nv); if(ser.zero) while(t.length<ser.pad) t='0'+t; nc.v=ser.prefix+t; finalize(nc); }
+  }
+  return nc;
+}
+function doFill(S,dir,T,copyOnly){
+  var s=curSheet(), v=ensureView(cur), items=[], vert=(dir==='down'||dir==='up'), li, i, k;
+  var lines=vert?(S.c1-S.c0+1):(S.r1-S.r0+1), n=vert?(S.r1-S.r0+1):(S.c1-S.c0+1);
+  var count=vert?(dir==='down'?T.r1-S.r1:S.r0-T.r0):(dir==='right'?T.c1-S.c1:S.c0-T.c0);
+  if(count<=0) return;
+  if(lines*count>60000){ setStatus('填滿範圍太大'); return; }
+  for(li=0;li<lines;li++){
+    var src=[];
+    for(i=0;i<n;i++){
+      var rr, cc;
+      if(vert){ cc=S.c0+li; rr=(dir==='down')?S.r0+i:S.r1-i; }
+      else { rr=S.r0+li; cc=(dir==='right')?S.c0+i:S.c1-i; }
+      src.push({r:rr,c:cc,cell:s[addrOf(rr,cc)]});
+    }
+    var ser=copyOnly?null:seriesOf(src.map(function(x){ return x.cell; }));
+    for(k=1;k<=count;k++){
+      var tr, tc;
+      if(vert){ tc=S.c0+li; tr=(dir==='down')?S.r1+k:S.r0-k; }
+      else { tr=S.r0+li; tc=(dir==='right')?S.c1+k:S.c0-k; }
+      if(tr<0||tc<0||tc>=MAXC) continue;
+      var base=src[(k-1)%n], a=addrOf(tr,tc), prev=s[a];
+      items.push([a,prev?clone(prev):null]);
+      var nc=fillCell(base.cell,ser,k,tr-base.r,tc-base.c);
+      if(nc){ s[a]=nc; extendRef(s,tr,tc); } else delete s[a];
+      if(tr>=v.rows) v.rows=tr+1;
+      if(tc>=v.cols) v.cols=tc+1;
+    }
+  }
+  if(!items.length) return;
+  pushUndo({k:'cells',sheet:cur,items:items});
+  sel={r:Math.min(S.r0,T.r0),c:Math.min(S.c0,T.c0)};
+  ext={r:Math.max(S.r1,T.r1),c:Math.max(S.c1,T.c1)};
+  recalc(false); markDirty(); render();
+  setStatus('已填滿 '+items.length+' 個儲存格');
+}
+function finishFill(d){
+  showFillBox(null);
+  if(d.dir && d.tgt) doFill(d.src,d.dir,d.tgt,false);
+  else applySel(false);
+}
+function nonEmptyCell(r,c){
+  var x=curSheet()[addrOf(r,c)];
+  return !!x && x.t!=='z' && ((x.v!==undefined && x.v!=='') || !!x.f);
+}
+function autoFillDown(){
+  var S=bounds(), c, end=-1, cands=[S.c0-1,S.c1+1];
+  for(var i=0;i<cands.length;i++){
+    c=cands[i];
+    if(c<0||c>=MAXC) continue;
+    if(nonEmptyCell(S.r1+1,c)){ end=S.r1+1; while(nonEmptyCell(end+1,c)) end++; break; }
+  }
+  if(end<0){ setStatus('找不到相鄰的資料,無法自動填滿'); return; }
+  var v=ensureView(cur); if(end>=v.rows) v.rows=end+1;
+  if(end>=v.limit) v.limit=end+50;
+  doFill(S,'down',{r0:S.r0,r1:end,c0:S.c0,c1:S.c1},false);
+}
+function fillByKey(dir){
+  var b=bounds(), S, T;
+  if(dir==='down'){
+    if(b.r0===b.r1){ if(b.r0===0) return; S={r0:b.r0-1,r1:b.r0-1,c0:b.c0,c1:b.c1}; T={r0:b.r0-1,r1:b.r1,c0:b.c0,c1:b.c1}; }
+    else { S={r0:b.r0,r1:b.r0,c0:b.c0,c1:b.c1}; T=b; }
+  } else {
+    if(b.c0===b.c1){ if(b.c0===0) return; S={c0:b.c0-1,c1:b.c0-1,r0:b.r0,r1:b.r1}; T={c0:b.c0-1,c1:b.c1,r0:b.r0,r1:b.r1}; }
+    else { S={c0:b.c0,c1:b.c0,r0:b.r0,r1:b.r1}; T=b; }
+  }
+  doFill(S,dir,T,true);
+}
+$('fillh').addEventListener('mousedown',function(e){
+  if(e.button!==0||editing) return;
+  e.preventDefault(); e.stopPropagation();
+  startDrag({mode:'fill',src:bounds(),dir:null,tgt:null},e);
+});
+$('fillh').addEventListener('dblclick',function(e){ e.preventDefault(); autoFillDown(); });
+function fillTarget(p){
+  var S=drag.src, pr=(p.r!==undefined)?p.r:S.r1, pc=(p.c!==undefined)?p.c:S.c1;
+  var dr=pr>S.r1?pr-S.r1:(pr<S.r0?pr-S.r0:0), dc=pc>S.c1?pc-S.c1:(pc<S.c0?pc-S.c0:0), dir=null, T=null;
+  if(dr!==0 && Math.abs(dr)>=Math.abs(dc)) dir=dr>0?'down':'up';
+  else if(dc!==0) dir=dc>0?'right':'left';
+  if(dir==='down') T={r0:S.r0,r1:pr,c0:S.c0,c1:S.c1};
+  else if(dir==='up') T={r0:pr,r1:S.r1,c0:S.c0,c1:S.c1};
+  else if(dir==='right') T={r0:S.r0,r1:S.r1,c0:S.c0,c1:pc};
+  else if(dir==='left') T={r0:S.r0,r1:S.r1,c0:pc,c1:S.c1};
+  drag.dir=dir; drag.tgt=T;
+  showFillBox(T);
+}
+
+/* ---------- internal clipboard (keeps formats and formulas inside the app) ---------- */
+function copyRange(cut){
+  var b=bounds(), s=curSheet(), text=rangeText();
+  if((b.r1-b.r0+1)*(b.c1-b.c0+1)>50000){ clip=null; return text; }
+  var cells=[], r, c;
+  for(r=b.r0;r<=b.r1;r++){
+    var row=[];
+    for(c=b.c0;c<=b.c1;c++){ var x=s[addrOf(r,c)]; row.push(x?clone(x):null); }
+    cells.push(row);
+  }
+  clip={text:text,b:b,cells:cells,cut:!!cut,w:b.c1-b.c0+1,h:b.r1-b.r0+1};
+  return text;
+}
+function pasteInternal(){
+  var b=bounds(), s=curSheet(), v=ensureView(cur), W=clip.w, H=clip.h;
+  var fillSel=(W===1&&H===1&&(b.r0!==b.r1||b.c0!==b.c1));
+  var tr0=b.r0, tc0=b.c0, tr1=fillSel?b.r1:b.r0+H-1, tc1=Math.min(MAXC-1,fillSel?b.c1:b.c0+W-1), items=[], r, c;
+  if((tr1-tr0+1)*(tc1-tc0+1)>60000){ setStatus('貼上範圍太大'); return; }
+  for(r=tr0;r<=tr1;r++) for(c=tc0;c<=tc1;c++){
+    var sr=(r-tr0)%H, sc=(c-tc0)%W, src=clip.cells[sr][sc], a=addrOf(r,c), prev=s[a];
+    items.push([a,prev?clone(prev):null]);
+    if(!src){ delete s[a]; continue; }
+    var nc=clone(src);
+    if(nc.f){ if(!clip.cut) nc.f=moveFormula(nc.f,r-(clip.b.r0+sr),c-(clip.b.c0+sc)); delete nc.v; delete nc.w; }
+    s[a]=nc; extendRef(s,r,c);
+    if(r>=v.rows) v.rows=r+1;
+    if(c>=v.cols) v.cols=c+1;
+  }
+  pushUndo({k:'cells',sheet:cur,items:items});
+  sel={r:tr0,c:tc0}; ext={r:tr1,c:tc1};
+  recalc(false); markDirty(); render();
+  setStatus('已貼上(連同格式)');
+}
+function pasteAny(text){
+  if(clip && text===clip.text) pasteInternal(); else pasteBlock(text);
+}
+function menuCopy(cut){
+  var t=copyRange(cut);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ setStatus(cut?'已剪下':'已複製'); },function(){ setStatus((cut?'已剪下':'已複製')+'(只限程式內貼上,可用 '+MOD+'V)'); });
+  } else setStatus((cut?'已剪下':'已複製')+'(可用 '+MOD+'V 貼上)');
+  if(cut) deleteCells();
+}
+function menuPaste(){
+  if(navigator.clipboard && navigator.clipboard.readText){
+    navigator.clipboard.readText().then(pasteAny,function(){ setStatus('瀏覽器不允許讀取剪貼簿,請改用 '+MOD+'V 貼上'); });
+  } else setStatus('請改用 '+MOD+'V 貼上');
+}
+
+/* ---------- search and replace ---------- */
+var findTimer=null;
+function matcher(){
+  var q=$('fInput').value; if(!q) return null;
+  var cs=$('fCase').checked, whole=$('fWhole').checked, qq=cs?q:q.toLowerCase();
+  return function(txt){
+    if(txt===''||txt===undefined) return false;
+    var a=cs?txt:txt.toLowerCase();
+    return whole ? a===qq : a.indexOf(qq)>=0;
+  };
+}
+function updateFindCount(){
+  var q=$('fInput').value, n=findList.length, t='';
+  if(q){ t = n ? ((findIdx>=0?(findIdx+1)+' / ':'共 ')+n+' 個') : '找不到'; }
+  $('fCount').textContent=t;
+}
+function runFind(jump){
+  var m=matcher(); findHits.clear(); findList=[]; findIdx=-1;
+  if(m){
+    var s=curSheet();
+    Object.keys(s).forEach(function(k){
+      if(k.charAt(0)==='!') return;
+      var cell=s[k]; if(cell.t==='z') return;
+      if(m(display(cell))||m(raw(cell))) findList.push(U.decode_cell(k));
+    });
+    findList.sort(function(x,y){ return x.r-y.r||x.c-y.c; });
+    findList.forEach(function(a){ findHits.add(a.r+','+a.c); });
+  }
+  render();
+  if(jump) findStep(1,true);
+  updateFindCount();
+}
+function findStep(dir,inclusive){
+  if(!findList.length){ updateFindCount(); return; }
+  var i, pick=-1, n=findList.length;
+  if(dir>0){
+    for(i=0;i<n;i++){ var a=findList[i]; if(a.r>sel.r||(a.r===sel.r&&(inclusive?a.c>=sel.c:a.c>sel.c))){ pick=i; break; } }
+    if(pick<0) pick=0;
+  } else {
+    for(i=n-1;i>=0;i--){ var b=findList[i]; if(b.r<sel.r||(b.r===sel.r&&b.c<sel.c)){ pick=i; break; } }
+    if(pick<0) pick=n-1;
+  }
+  findIdx=pick;
+  var t=findList[pick], v=ensureView(cur);
+  if(t.r>=v.rows) v.rows=t.r+1;
+  if(t.c>=v.cols) v.cols=t.c+1;
+  select(t.r,t.c);
+  updateFindCount();
+}
+function replaceIn(txt){
+  var q=$('fInput').value, rp=$('fRepl').value, cs=$('fCase').checked, whole=$('fWhole').checked;
+  if(whole) return ((cs?txt:txt.toLowerCase())===(cs?q:q.toLowerCase())) ? rp : txt;
+  var re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),cs?'g':'gi');
+  return txt.replace(re,function(){ return rp; });
+}
+function replaceOne(){
+  var m=matcher(); if(!m) return;
+  var cell=curSheet()[addrOf(sel.r,sel.c)];
+  if(cell && cell.t!=='z' && (m(display(cell))||m(raw(cell)))){
+    var rw=raw(cell), nr=replaceIn(rw);
+    if(nr!==rw) applyEdits([[sel.r,sel.c,nr]]);
+    runFind(false); findStep(1,false);
+  } else { runFind(false); findStep(1,true); }
+}
+function replaceAll(){
+  var m=matcher(); if(!m) return;
+  runFind(false);
+  var s=curSheet(), edits=[];
+  findList.forEach(function(a){
+    var cell=s[addrOf(a.r,a.c)], rw=raw(cell), nr=replaceIn(rw);
+    if(nr!==rw) edits.push([a.r,a.c,nr]);
+  });
+  if(edits.length) applyEdits(edits);
+  runFind(false);
+  setStatus(edits.length?'已取代 '+edits.length+' 個儲存格':'沒有可取代的內容');
+}
+function openFind(rep){
+  $('findbar').hidden=false; $('replRow').hidden=!rep;
+  var inp=$('fInput'), b=bounds(), cell=curSheet()[addrOf(sel.r,sel.c)];
+  if(!inp.value && b.r0===b.r1 && b.c0===b.c1 && cell && cell.t!=='z'){
+    var t=display(cell); if(t && t.length<60) inp.value=t;
+  }
+  inp.focus(); inp.select();
+  runFind(false);
+}
+function closeFind(){
+  $('findbar').hidden=true; findHits.clear(); findList=[]; findIdx=-1;
+  render(); el.wrap.focus({preventScroll:true});
+}
+$('fInput').addEventListener('input',function(){ clearTimeout(findTimer); findTimer=setTimeout(function(){ runFind(true); },180); });
+$('fInput').addEventListener('keydown',function(e){
+  if(e.isComposing||e.keyCode===229) return;
+  if(e.key==='Enter'){ e.preventDefault(); if(findIdx<0&&!findList.length) runFind(true); else findStep(e.shiftKey?-1:1,false); }
+  else if(e.key==='Escape'){ e.preventDefault(); closeFind(); }
+});
+$('fRepl').addEventListener('keydown',function(e){
+  if(e.isComposing||e.keyCode===229) return;
+  if(e.key==='Enter'){ e.preventDefault(); replaceOne(); }
+  else if(e.key==='Escape'){ e.preventDefault(); closeFind(); }
+});
+$('fCase').addEventListener('change',function(){ runFind(false); });
+$('fWhole').addEventListener('change',function(){ runFind(false); });
+$('fPrev').addEventListener('click',function(){ if(!findList.length) runFind(false); findStep(-1,false); });
+$('fNext').addEventListener('click',function(){ if(!findList.length) runFind(false); findStep(1,false); });
+$('fRep').addEventListener('click',replaceOne);
+$('fAll').addEventListener('click',replaceAll);
+$('fClose').addEventListener('click',closeFind);
+
+/* ---------- sorting ---------- */
+var collator=new Intl.Collator(['zh-Hant','en'],{numeric:true,sensitivity:'base'});
+function currentRegion(r,c){
+  var r0=r, r1=r, c0=c, c1=c, grow=true, i, j;
+  var rg=curSheet()['!ref']?U.decode_range(curSheet()['!ref']):null;
+  if(!rg) return {r0:r,r1:r,c0:c,c1:c};
+  function any(ra,rb,ca,cb){
+    for(var x=ra;x<=rb;x++) for(var y=ca;y<=cb;y++) if(x>=0&&y>=0&&nonEmptyCell(x,y)) return true;
+    return false;
+  }
+  while(grow){
+    grow=false;
+    if(r0>0 && any(r0-1,r0-1,c0-1,c1+1)){ r0--; grow=true; }
+    if(r1<rg.e.r && any(r1+1,r1+1,c0-1,c1+1)){ r1++; grow=true; }
+    if(c0>0 && any(r0-1,r1+1,c0-1,c0-1)){ c0--; grow=true; }
+    if(c1<rg.e.c && any(r0-1,r1+1,c1+1,c1+1)){ c1++; grow=true; }
+  }
+  return {r0:r0,r1:r1,c0:c0,c1:c1};
+}
+function sortKey(cell){
+  if(!cell||cell.t==='z'||((cell.v===undefined||cell.v==='')&&!cell.f)) return null;
+  if(cell.t==='n') return {k:0,v:cell.v};
+  if(cell.t==='s') return {k:1,v:String(cell.v)};
+  if(cell.t==='b') return {k:2,v:cell.v?1:0};
+  return {k:3,v:0};
+}
+function sortCmd(asc){
+  var s=curSheet(), b=bounds(), single=(b.r0===b.r1&&b.c0===b.c1), v=ensureView(cur), R, hasHdr=false, r, c;
+  var rg=s['!ref']?U.decode_range(s['!ref']):null;
+  if(!rg){ setStatus('工作表沒有資料可排序'); return; }
+  if(single){
+    if(!nonEmptyCell(sel.r,sel.c) && !nonEmptyCell(sel.r,sel.c-1) && !nonEmptyCell(sel.r-1,sel.c)){ setStatus('請先選取資料範圍中的儲存格'); return; }
+    R=currentRegion(sel.r,sel.c);
+  } else {
+    R={r0:b.r0,r1:Math.min(b.r1,rg.e.r),c0:b.c0,c1:Math.min(b.c1,rg.e.c)};
+    if(wholeColsSelected(b)){ R.r0=0; R.r1=rg.e.r; }
+  }
+  var keyCol=(sel.c>=R.c0&&sel.c<=R.c1)?sel.c:R.c0;
+  var ms=s['!merges']||[];
+  for(var i=0;i<ms.length;i++){ var m=ms[i]; if(m.e.r>=R.r0&&m.s.r<=R.r1&&m.e.c>=R.c0&&m.s.c<=R.c1){ setStatus('範圍內有合併儲存格,無法排序'); return; } }
+  if(single || wholeColsSelected(b)){
+    var first=[], allText=true, anyNum=false;
+    for(c=R.c0;c<=R.c1;c++){
+      var f=s[addrOf(R.r0,c)], sk=sortKey(f);
+      if(sk){ first.push(f); if(sk.k!==1) allText=false; }
+      var g=s[addrOf(R.r0+1,c)], gk=sortKey(g);
+      if(gk && gk.k===0) anyNum=true;
+    }
+    var styledHdr=false;
+    for(c=R.c0;c<=R.c1;c++){ var hc=s[addrOf(R.r0,c)]; if(hc&&hc.xi!==undefined){ var hs=xstab[hc.xi]; if((hs.f&&hs.f.b)||hs.bg) styledHdr=true; } }
+    hasHdr = R.r1>R.r0 && first.length>0 && allText && (anyNum||styledHdr);
+  }
+  var top=R.r0+(hasHdr?1:0);
+  if(R.r1<=top){ setStatus('沒有足夠的資料列可排序'); return; }
+  var rows=[];
+  for(r=top;r<=R.r1;r++){
+    var cells=[];
+    for(c=R.c0;c<=R.c1;c++){ var x=s[addrOf(r,c)]; cells.push(x?clone(x):null); }
+    rows.push({r:r,cells:cells,key:sortKey(s[addrOf(r,keyCol)]),i:rows.length});
+  }
+  rows.sort(function(x,y){
+    if(!x.key&&!y.key) return x.i-y.i;
+    if(!x.key) return 1;
+    if(!y.key) return -1;
+    var d;
+    if(x.key.k!==y.key.k) d=x.key.k-y.key.k;
+    else if(x.key.k===1) d=collator.compare(x.key.v,y.key.v);
+    else d=x.key.v-y.key.v;
+    if(d===0) return x.i-y.i;
+    return asc?d:-d;
+  });
+  pushSheetUndo();
+  rows.forEach(function(row,idx){
+    var nr=top+idx;
+    for(var cc=R.c0;cc<=R.c1;cc++){
+      var a=addrOf(nr,cc), cell=row.cells[cc-R.c0];
+      if(!cell){ delete s[a]; continue; }
+      if(cell.f){ cell.f=moveFormula(cell.f,nr-row.r,0); delete cell.v; delete cell.w; }
+      s[a]=cell;
+    }
+  });
+  sel={r:R.r0,c:R.c0}; ext={r:R.r1,c:R.c1};
+  recalc(false); markDirty(); render();
+  setStatus('已排序 '+rows.length+' 列(依 '+U.encode_col(keyCol)+' 欄'+(asc?'由小到大':'由大到小')+(hasHdr?',第 '+(R.r0+1)+' 列視為標題':'')+')');
+}
+
+/* ---------- address box ---------- */
+function gotoAddr(txt){
+  var t=String(txt).trim().toUpperCase().replace(/\$/g,'');
+  var m=t.match(/^([A-Z]{1,3})(\d+)(?::([A-Z]{1,3})(\d+))?$/);
+  if(!m){ setStatus('無法辨識儲存格位置:'+txt); applySel(false); return; }
+  var c0=U.decode_col(m[1]), r0=+m[2]-1, c1=m[3]?U.decode_col(m[3]):c0, r1=m[4]?+m[4]-1:r0;
+  if(r0<0||r1<0||c0>=MAXC||c1>=MAXC){ setStatus('超出可用範圍(最多 '+U.encode_col(MAXC-1)+' 欄)'); applySel(false); return; }
+  if(Math.max(r0,r1)>10000){ setStatus('列數太大,目前最多可跳到第 10000 列'); applySel(false); return; }
+  var v=ensureView(cur), mr=Math.max(r0,r1), mc=Math.max(c0,c1);
+  v.rows=Math.max(v.rows,mr+1); v.cols=Math.max(v.cols,mc+1); v.limit=Math.max(v.limit,mr+50);
+  sel={r:r0,c:c0}; ext={r:r1,c:c1};
+  render();
+  var td=tdAt(sel.r,sel.c); if(td) td.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+el.addr.addEventListener('focus',function(){ el.addr.select(); });
+el.addr.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){ e.preventDefault(); gotoAddr(el.addr.value); el.wrap.focus({preventScroll:true}); }
+  else if(e.key==='Escape'){ e.preventDefault(); applySel(false); el.wrap.focus({preventScroll:true}); }
+});
+el.addr.addEventListener('blur',function(){ applySel(false); });
+
+/* ---------- sheet tabs: rename, duplicate, delete ---------- */
+function startRename(btn,name){
+  var inp=document.createElement('input'); inp.type='text'; inp.value=name; inp.className='tabedit'; inp.maxLength=31;
+  btn.replaceWith(inp); inp.focus(); inp.select();
+  var done=false;
+  function finish(ok){
+    if(done) return; done=true;
+    var nv=inp.value.trim();
+    if(ok && nv && nv!==name) doRename(name,nv); else renderTabs();
+  }
+  inp.onkeydown=function(e){
+    e.stopPropagation();
+    if(e.isComposing||e.keyCode===229) return;
+    if(e.key==='Enter'){ e.preventDefault(); finish(true); }
+    else if(e.key==='Escape'){ e.preventDefault(); finish(false); }
+  };
+  inp.onblur=function(){ finish(true); };
+}
+function doRename(old,nv){
+  if(/[\\\/\?\*\[\]:]/.test(nv)||nv.length>31){ setStatus('工作表名稱不可包含 \\ / ? * [ ] : ,而且最多 31 個字'); renderTabs(); return; }
+  if(wb.SheetNames.indexOf(nv)>=0){ setStatus('已經有同名的工作表'); renderTabs(); return; }
+  var i=wb.SheetNames.indexOf(old);
+  wb.SheetNames[i]=nv; wb.Sheets[nv]=wb.Sheets[old]; delete wb.Sheets[old];
+  if(view[old]){ view[nv]=view[old]; delete view[old]; }
+  if(cur===old) cur=nv;
+  undoStack.concat(redoStack).forEach(function(u){ if(u.sheet===old) u.sheet=nv; });
+  markDirty(); renderTabs();
+}
+function duplicateSheet(n){
+  var base=n.slice(0,26), i=2, nn;
+  do { nn=base+' ('+(i++)+')'; } while(wb.SheetNames.indexOf(nn)>=0);
+  wb.Sheets[nn]=snapshot(wb.Sheets[n]);
+  wb.SheetNames.splice(wb.SheetNames.indexOf(n)+1,0,nn);
+  markDirty(); switchSheet(nn);
+}
+function deleteSheet(n){
+  showNote('確定刪除工作表「'+n+'」?刪除後不能復原。',[
+    {label:'刪除',primary:true,fn:function(){
+      var i=wb.SheetNames.indexOf(n); if(i<0||wb.SheetNames.length<2) return;
+      wb.SheetNames.splice(i,1); delete wb.Sheets[n]; delete view[n];
+      undoStack=undoStack.filter(function(u){ return u.sheet!==n; });
+      redoStack=redoStack.filter(function(u){ return u.sheet!==n; });
+      markDirty();
+      if(cur===n){ cur=wb.SheetNames[Math.max(0,i-1)]; sel={r:0,c:0}; ext={r:0,c:0}; recalc(true); }
+      renderTabs(); render();
+    }},
+    {label:'取消'}
+  ]);
+}
+function tabMenu(n,x,y){
+  showMenu([
+    {label:'重新命名',fn:function(){
+      var btn=Array.prototype.filter.call(el.tabs.children,function(b){ return b.textContent===n; })[0];
+      if(btn) startRename(btn,n);
+    }},
+    {label:'複製工作表',fn:function(){ duplicateSheet(n); }},
+    {label:'刪除工作表',disabled:wb.SheetNames.length<2,fn:function(){ deleteSheet(n); }}
+  ],x,y);
+}
+
+/* ---------- right-click menus ---------- */
+function plural(n,u){ return n+' '+u; }
+function cellMenuItems(){
+  var b=bounds(), nr=b.r1-b.r0+1, nc=b.c1-b.c0+1, merged=mergeAt(curSheet(),sel.r,sel.c)>=0;
+  return [
+    {label:'剪下',hint:MOD+'X',fn:function(){ menuCopy(true); }},
+    {label:'複製',hint:MOD+'C',fn:function(){ menuCopy(false); }},
+    {label:'貼上',hint:MOD+'V',fn:menuPaste},
+    '-',
+    {label:'在上方插入 '+plural(nr,'列'),fn:function(){ structural('r',b.r0,nr,1); }},
+    {label:'在左方插入 '+plural(nc,'欄'),fn:function(){ structural('c',b.c0,nc,1); }},
+    {label:'刪除 '+plural(nr,'列'),fn:function(){ structural('r',b.r0,nr,-1); }},
+    {label:'刪除 '+plural(nc,'欄'),fn:function(){ structural('c',b.c0,nc,-1); }},
+    '-',
+    {label:'清除內容',hint:'Delete',fn:clearRange},
+    {label:'清除格式',fn:clearFormats},
+    '-',
+    {label:'由 A 到 Z 排序',fn:function(){ sortCmd(true); }},
+    {label:'由 Z 到 A 排序',fn:function(){ sortCmd(false); }},
+    '-',
+    {label:merged?'取消合併儲存格':'合併儲存格',fn:mergeCmd}
+  ];
+}
+function colMenuItems(){
+  var b=bounds(), nc=b.c1-b.c0+1;
+  return [
+    {label:'剪下',hint:MOD+'X',fn:function(){ menuCopy(true); }},
+    {label:'複製',hint:MOD+'C',fn:function(){ menuCopy(false); }},
+    {label:'貼上',hint:MOD+'V',fn:menuPaste},
+    '-',
+    {label:'在左方插入 '+plural(nc,'欄'),fn:function(){ structural('c',b.c0,nc,1); }},
+    {label:'刪除 '+plural(nc,'欄'),fn:function(){ structural('c',b.c0,nc,-1); }},
+    '-',
+    {label:'清除內容',hint:'Delete',fn:clearRange},
+    {label:'清除格式',fn:clearFormats},
+    {label:'自動調整欄寬',fn:function(){ autoFitCol(b.c0); }},
+    '-',
+    {label:'由 A 到 Z 排序',fn:function(){ sortCmd(true); }},
+    {label:'由 Z 到 A 排序',fn:function(){ sortCmd(false); }}
+  ];
+}
+function rowMenuItems(){
+  var b=bounds(), nr=b.r1-b.r0+1;
+  return [
+    {label:'剪下',hint:MOD+'X',fn:function(){ menuCopy(true); }},
+    {label:'複製',hint:MOD+'C',fn:function(){ menuCopy(false); }},
+    {label:'貼上',hint:MOD+'V',fn:menuPaste},
+    '-',
+    {label:'在上方插入 '+plural(nr,'列'),fn:function(){ structural('r',b.r0,nr,1); }},
+    {label:'刪除 '+plural(nr,'列'),fn:function(){ structural('r',b.r0,nr,-1); }},
+    '-',
+    {label:'清除內容',hint:'Delete',fn:clearRange},
+    {label:'清除格式',fn:clearFormats},
+    {label:'自動調整列高',fn:function(){ autoFitRow(b.r0); }}
+  ];
+}
+el.grid.addEventListener('contextmenu',function(e){
+  e.preventDefault();
+  if(editing) endEdit(true);
+  var td=e.target.closest('td'), th=e.target.closest('th'), items, b=bounds();
+  if(td){
+    var r=+td.dataset.r, c=+td.dataset.c;
+    if(r<b.r0||r>b.r1||c<b.c0||c>b.c1) select(r,c);
+    items=cellMenuItems();
+  } else if(th && th.dataset.c!==undefined){
+    var c2=+th.dataset.c;
+    if(!(wholeColsSelected(b)&&c2>=b.c0&&c2<=b.c1)) selectCols(c2,c2);
+    items=colMenuItems();
+  } else if(th && th.dataset.r!==undefined){
+    var r2=+th.dataset.r;
+    if(!(wholeRowsSelected(b)&&r2>=b.r0&&r2<=b.r1)) selectRows(r2,r2);
+    items=rowMenuItems();
+  } else return;
+  showMenu(items,e.clientX,e.clientY);
+});
+
+/* ---------- keyboard navigation helpers ---------- */
+function jumpTarget(r,c,dr,dc){
+  var v=ensureView(cur), R=v.rows-1, C=v.cols-1, nr=r+dr, nc=c+dc;
+  if(nr<0||nc<0||nr>R||nc>C) return {r:r,c:c};
+  if(nonEmptyCell(r,c) && nonEmptyCell(nr,nc)){
+    for(;;){
+      var tr=nr+dr, tc=nc+dc;
+      if(tr<0||tc<0||tr>R||tc>C||!nonEmptyCell(tr,tc)) break;
+      nr=tr; nc=tc;
+    }
+    return {r:nr,c:nc};
+  }
+  while(nr>=0&&nc>=0&&nr<=R&&nc<=C&&!nonEmptyCell(nr,nc)){ nr+=dr; nc+=dc; }
+  if(nr<0||nc<0||nr>R||nc>C){ nr=Math.max(0,Math.min(R,nr-dr)); nc=Math.max(0,Math.min(C,nc-dc)); }
+  return {r:nr,c:nc};
+}
+function lastUsedCell(){
+  var rg=curSheet()['!ref']?U.decode_range(curSheet()['!ref']):null;
+  return rg?{r:rg.e.r,c:Math.min(rg.e.c,MAXC-1)}:{r:0,c:0};
+}
+function pageRows(){ return Math.max(1,Math.floor(el.wrap.clientHeight/22)-1); }
+
 /* ---------- boot ---------- */
-wb=makeSample(); fileName='範例_本月開支.xlsx'; cur=wb.SheetNames[0];
-recalc(true);
-renderAll();
-showNote('這是範例資料。按「開啟檔案」載入你的 Excel,顏色、字型、框線等格式會一併顯示和保留;也可以直接把檔案拖放到表格上。');
+newBlank();
 
 dl={save:nativeSave};
 el.save.disabled=false; el.csv.disabled=false;
