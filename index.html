@@ -166,7 +166,7 @@ td.editing:focus{outline:2px solid var(--accent)}
 .split{display:inline-flex; flex:none}
 .split .btn:first-child{border-radius:6px 0 0 6px}
 .split .btn+.btn{border-left:0; border-radius:0 6px 6px 0; padding:6px 6px; min-width:0}
-.sel{font:inherit; font-size:13px; padding:5px 6px; border:1px solid var(--line-strong); background:var(--surface); color:var(--fg); border-radius:6px; flex:none}
+select.sel{font:inherit; font-size:13px; padding:5px 6px; border:1px solid var(--line-strong); background:var(--surface); color:var(--fg); border-radius:6px; flex:none}
 .menu{position:fixed; z-index:60; min-width:200px; max-height:70vh; overflow:auto; background:var(--surface); color:var(--fg); border:1px solid var(--line-strong); border-radius:8px; padding:4px; box-shadow:0 10px 28px rgba(0,0,0,.2); font-size:13px}
 .menu button{display:flex; width:100%; justify-content:space-between; gap:28px; padding:6px 10px; border:0; background:transparent; color:inherit; font:inherit; border-radius:5px; cursor:pointer; text-align:left}
 .menu button:hover:not(:disabled),.menu button:focus-visible{background:var(--head); outline:none}
@@ -176,6 +176,29 @@ td.editing:focus{outline:2px solid var(--accent)}
 .pal{position:fixed; z-index:60; background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; padding:8px; box-shadow:0 10px 28px rgba(0,0,0,.2)}
 .palgrid{display:grid; grid-template-columns:repeat(10,20px); gap:3px}
 .palrow{display:flex; gap:6px; margin-top:8px}
+.bdpanel{z-index:55; width:308px; max-width:calc(100vw - 8px); max-height:calc(100vh - 8px); overflow:auto; font-size:12px; user-select:none; -webkit-user-select:none}
+.bdpanel button{font:inherit; color:var(--fg); background:transparent; border:1px solid transparent; border-radius:6px; padding:0; cursor:pointer}
+.bdpanel button:hover:not(:disabled){background:var(--head)}
+.bdpanel button.on{background:var(--accent-soft); border-color:var(--accent)}
+.bdpanel button:focus-visible{outline:2px solid var(--accent)}
+.bdpanel button:disabled{opacity:.35; cursor:default}
+.bdhead{display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:500; padding-left:4px; cursor:move; touch-action:none}
+.bdpanel .bdx{width:40px; height:36px}
+.bdkinds{display:grid; grid-template-columns:repeat(4,1fr); gap:4px}
+.bdpanel .bdk{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; height:54px}
+.bdlabel{color:var(--muted); margin:8px 4px 4px}
+.bdstyles{display:grid; grid-template-columns:repeat(3,1fr); gap:4px}
+.bdpanel .bds{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; height:44px}
+.bds i{display:block; width:52px}
+.bdcolors{display:grid; grid-template-columns:repeat(8,1fr); gap:2px}
+.bdpanel .bdc{display:flex; align-items:center; justify-content:center; height:36px}
+.bdc i{display:block; width:20px; height:20px; border-radius:50%; border:1px solid var(--line-strong)}
+.bdc.more i{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+/* while drawing borders the selection is only tinted, so its outline does not hide the lines */
+.bdmode td.rg{box-shadow:none}
+.bdmode td.sel:not(.editing){outline:none}
+.bdmode td.sel.rg{background-image:linear-gradient(var(--accent-soft),var(--accent-soft))}
+.bdmode .fillh{visibility:hidden}
 .sw{width:20px; height:20px; padding:0; border:1px solid var(--line-strong); border-radius:3px; cursor:pointer}
 .sw:hover{outline:2px solid var(--accent); outline-offset:1px}
 #colorIn{position:fixed; left:-100px; top:0; width:1px; height:1px; opacity:0; pointer-events:none}
@@ -236,7 +259,7 @@ td.editing:focus{outline:2px solid var(--accent)}
     <span class="sep"></span>
     <span class="split"><button class="btn ic col" id="btnFill" type="button" title="填滿色彩"><span>填色</span><span class="swatch" id="swFill"></span></button><button class="btn ic" id="btnFillMore" type="button" aria-label="選擇填滿色彩">▾</button></span>
     <span class="split"><button class="btn ic col" id="btnColor" type="button" title="字型色彩"><span>字色</span><span class="swatch" id="swColor"></span></button><button class="btn ic" id="btnColorMore" type="button" aria-label="選擇字型色彩">▾</button></span>
-    <button class="btn" id="btnBorder" type="button" title="框線">框線 ▾</button>
+    <span class="split"><button class="btn ic" id="btnBorder" type="button" title="套用全部框線"><span id="bdIcon"></span><span>框線</span></button><button class="btn ic" id="btnBorderMore" type="button" aria-label="框線選項" title="框線選項" aria-expanded="false">▾</button></span>
     <span class="sep"></span>
     <button class="btn ic" data-fmt="alignL" type="button" title="靠左對齊" aria-label="靠左對齊" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 3h12M2 6.5h8M2 10h12M2 13.5h8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
     <button class="btn ic" data-fmt="alignC" type="button" title="置中對齊" aria-label="置中對齊" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 3h12M4 6.5h8M2 10h12M4 13.5h8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
@@ -291,6 +314,7 @@ td.editing:focus{outline:2px solid var(--accent)}
 </div>
 <div class="menu" id="menu" role="menu" hidden></div>
 <div class="pal" id="pal" hidden></div>
+<div class="pal bdpanel" id="bdpanel" role="dialog" aria-label="框線" hidden></div>
 <input type="color" id="colorIn" tabindex="-1" aria-hidden="true">
 <input type="file" id="picker" accept=".xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt" hidden>
 
@@ -611,22 +635,18 @@ function adjFormula(f,ax,idx,n){
   });
 }
 
-/* ---------- cell styles (read with ExcelJS, kept per cell as an index into xstab) ---------- */
+/* ---------- cell styles (kept per cell as an index into xstab) ---------- */
 var DEFTHEME=['FFFFFF','000000','E7E6E6','44546A','4472C4','ED7D31','A5A5A5','FFC000','5B9BD5','70AD47','0563C1','954F72'];
 var INDEXED=['000000','FFFFFF','FF0000','00FF00','0000FF','FFFF00','FF00FF','00FFFF','000000','FFFFFF','FF0000','00FF00','0000FF','FFFF00','FF00FF','00FFFF','800000','008000','000080','808000','800080','008080','C0C0C0','808080','9999FF','993366','FFFFCC','CCFFFF','660066','FF8080','0066CC','CCCCFF','000080','FF00FF','FFFF00','00FFFF','800080','800000','008080','0000FF','00CCFF','CCFFFF','CCFFCC','FFFF99','99CCFF','FF99CC','CC99FF','FFCC99','3366FF','33CCCC','99CC00','FFCC00','FF9900','FF6600','666699','969696','003366','339966','003300','333300','993300','993366','333399','333333'];
+var indexedHex=INDEXED;
 var BW={thin:'1px solid',hair:'1px dotted',dotted:'1px dotted',dashed:'1px dashed',dashDot:'1px dashed',dashDotDot:'1px dashed',mediumDashed:'2px dashed',mediumDashDot:'2px dashed',mediumDashDotDot:'2px dashed',slantDashDot:'2px dashed',medium:'2px solid',thick:'3px solid',double:'3px double'};
-function readTheme(xw){
-  themeHex=null;
-  try{
-    var t=xw._themes, xml=t && (t.theme1 || t[Object.keys(t)[0]]);
-    if(typeof xml!=='string') return;
-    var names=['lt1','dk1','lt2','dk2','accent1','accent2','accent3','accent4','accent5','accent6','hlink','folHlink'], out=[];
-    for(var i=0;i<names.length;i++){
-      var m=xml.match(new RegExp('<a:'+names[i]+'>[\\s\\S]*?(?:srgbClr val="([0-9A-Fa-f]{6})"|lastClr="([0-9A-Fa-f]{6})")'));
-      out.push(m ? (m[1]||m[2]).toUpperCase() : DEFTHEME[i]);
-    }
-    themeHex=out;
-  }catch(e){ themeHex=null; }
+function readTheme(root){
+  var cs=kid(kid(root,'themeElements'),'clrScheme');
+  if(!cs) return;
+  themeHex=['lt1','dk1','lt2','dk2','accent1','accent2','accent3','accent4','accent5','accent6','hlink','folHlink'].map(function(n,i){
+    var c=kids(kid(cs,n))[0], v=c && (c.getAttribute('lastClr')||c.getAttribute('val'));
+    return /^[0-9A-Fa-f]{6}$/.test(v||'') ? v.toUpperCase() : DEFTHEME[i];
+  });
 }
 function lum(hex){
   return (0.299*parseInt(hex.substr(0,2),16)+0.587*parseInt(hex.substr(2,2),16)+0.114*parseInt(hex.substr(4,2),16))/255;
@@ -651,7 +671,7 @@ function colorHex(c){
   var hex=null;
   if(c.argb) hex=String(c.argb).slice(-6);
   else if(c.theme!==undefined){ var pal=themeHex||DEFTHEME; hex=pal[c.theme]; if(hex && c.tint) hex=tintHex(hex,c.tint); }
-  else if(c.indexed!==undefined) hex=INDEXED[c.indexed]||null;
+  else if(c.indexed!==undefined) hex=indexedHex[c.indexed]||null;
   if(!hex || !/^[0-9A-Fa-f]{6}$/.test(hex)) return null;
   return hex.toUpperCase();
 }
@@ -686,40 +706,273 @@ function internStyle(o){
   if(i===undefined){ i=xstab.length; xstab.push(o); xsmap.set(key,i); }
   return i;
 }
+/* Reads formatting straight from the file parts. ExcelJS is only used for saving: its reader throws on many
+   valid files (drawings, comments or tables with absolute part paths, prefixed XML), which lost all formatting. */
 function loadStyles(book,buf){
-  xstab=[]; xsmap=new Map(); xscss=[]; themeHex=null;
-  if(!window.ExcelJS) return Promise.resolve(false);
-  var xw=new ExcelJS.Workbook();
-  return xw.xlsx.load(buf).then(function(){
-    readTheme(xw);
-    xw.eachSheet(function(ws){
-      var s=book.Sheets[ws.name]; if(!s) return;
-      var vw=ws.views && ws.views[0];
-      if(vw){
-        if(vw.state==='frozen' && (vw.xSplit||vw.ySplit)) s['!freeze']={c:vw.xSplit||0,r:vw.ySplit||0};
-        if(vw.showGridLines===false) s['!nogrid']=1;
-      }
-      var df=ws.properties && ws.properties.defaultColWidth;
-      s['!defw']=df ? Math.round(df*7+5) : 64;
-      s['!fx']=1;
-      var cw=[], rw=[];
-      (ws.columns||[]).forEach(function(col,i){
-        if(col && (col.width||col.hidden)) cw[i]={wpx:col.width?Math.round(col.width*7+5):undefined,hidden:!!col.hidden};
-      });
-      if(cw.length) s['!cols']=cw;
-      ws.eachRow({includeEmpty:true},function(row,rn){
-        if(row.height||row.hidden) rw[rn-1]={hpt:row.height||undefined,hpx:row.height?Math.round(row.height*4/3):undefined,hidden:!!row.hidden};
-        row.eachCell({includeEmpty:true},function(cell,cn){
-          var o=normStyle(cell.style||{}); if(!o) return;
-          var a=addrOf(rn-1,cn-1), cur=s[a];
-          if(cur) cur.xi=internStyle(o);
-          else if(o.bg||o.b){ s[a]={t:'z',xi:internStyle(o)}; extendRef(s,rn-1,cn-1); }
-        });
-      });
-      if(rw.length) s['!rows']=rw;
+  xstab=[]; xsmap=new Map(); xscss=[]; themeHex=null; indexedHex=INDEXED;
+  try{
+    var b=new Uint8Array(buf);
+    if(b[0]===0x50 && b[1]===0x4B) return readXlsxStyles(book,b);
+    if(b[0]===0xD0 && b[1]===0xCF) return readXlsStyles(book,b);
+  }catch(e){ console.warn('styles',e); }
+  xstab=[]; xsmap=new Map(); xscss=[];
+  return false;
+}
+function kids(n,name){
+  var out=[], k=n?n.firstElementChild:null;
+  for(;k;k=k.nextElementSibling) if(!name || k.localName===name) out.push(k);
+  return out;
+}
+function kid(n,name){
+  for(var k=n?n.firstElementChild:null;k;k=k.nextElementSibling) if(k.localName===name) return k;
+  return null;
+}
+function isOn(v){ return v==='1'||v==='true'; }
+function flag(n,name){ var k=kid(n,name), v=k&&k.getAttribute('val'); return !!k && (v===null || isOn(v)); }
+function openParts(b){
+  var z=XLSX.CFB.read(b,{type:'buffer'}), map={};
+  z.FullPaths.forEach(function(p,i){ map[p.replace(/^Root Entry/i,'').replace(/^\/+/,'').toLowerCase()]=z.FileIndex[i]; });
+  function xml(path){
+    var f=map[path.toLowerCase()]; if(!f || !f.content) return null;
+    var u=f.content instanceof Uint8Array ? f.content : new Uint8Array(f.content);
+    var enc=(u[0]===0xFF&&u[1]===0xFE)?'utf-16le':((u[0]===0xFE&&u[1]===0xFF)?'utf-16be':'utf-8');
+    var d=new DOMParser().parseFromString(new TextDecoder(enc).decode(u),'application/xml');
+    return d.getElementsByTagName('parsererror').length ? null : d.documentElement;
+  }
+  function rels(path){
+    var i=path.lastIndexOf('/'), dir=path.slice(0,i+1);
+    return kids(xml(dir+'_rels/'+path.slice(i+1)+'.rels'),'Relationship').map(function(r){
+      var t=r.getAttribute('Target')||'', seg=[];
+      (t.charAt(0)==='/'?t:dir+t).split('/').forEach(function(x){ if(x==='..') seg.pop(); else if(x && x!=='.') seg.push(x); });
+      return {id:r.getAttribute('Id'),type:(r.getAttribute('Type')||'').split('/').pop(),path:seg.join('/')};
     });
-    return true;
-  }).catch(function(){ xstab=[]; xsmap=new Map(); xscss=[]; return false; });
+  }
+  return {xml:xml,rels:rels};
+}
+function relOf(list,type){ return (list.filter(function(r){ return r.type===type; })[0]||{}).path||''; }
+function colorOf(n){
+  if(!n) return null;
+  var o={}, rgb=n.getAttribute('rgb'), th=n.getAttribute('theme'), ix=n.getAttribute('indexed');
+  if(rgb) o.argb=rgb; else if(th!==null) o.theme=+th; else if(ix!==null) o.indexed=+ix; else return null;
+  o.tint=+n.getAttribute('tint')||0;
+  return o;
+}
+function readStyleSheet(root){
+  var fmts={}, tab=SSF.get_table();
+  var ci=kids(kid(kid(root,'colors'),'indexedColors'),'rgbColor');
+  if(ci.length){ indexedHex=INDEXED.slice(); ci.forEach(function(n,i){ indexedHex[i]=(n.getAttribute('rgb')||'').slice(-6); }); }
+  kids(kid(root,'numFmts'),'numFmt').forEach(function(n){ fmts[n.getAttribute('numFmtId')]=n.getAttribute('formatCode'); });
+  var fonts=kids(kid(root,'fonts'),'font').map(function(n){
+    var u=kid(n,'u'), sz=kid(n,'sz'), nm=kid(n,'name');
+    return {bold:flag(n,'b'),italic:flag(n,'i'),strike:flag(n,'strike'),underline:!!u&&u.getAttribute('val')!=='none',
+      size:sz?+sz.getAttribute('val'):0,name:nm?nm.getAttribute('val'):'',color:colorOf(kid(n,'color'))};
+  });
+  var fills=kids(kid(root,'fills'),'fill').map(function(n){
+    var p=kid(n,'patternFill'), g=kid(n,'gradientFill');
+    if(p) return {type:'pattern',pattern:p.getAttribute('patternType'),fgColor:colorOf(kid(p,'fgColor'))};
+    return g ? {type:'pattern',pattern:'solid',fgColor:colorOf(kid(kid(g,'stop'),'color'))} : null;
+  });
+  var borders=kids(kid(root,'borders'),'border').map(function(n){
+    var o={};
+    [['top','top'],['bottom','bottom'],['left','left'],['right','right'],['start','left'],['end','right']].forEach(function(p){
+      var s=kid(n,p[0]), st=s&&s.getAttribute('style');
+      if(st && st!=='none') o[p[1]]={style:st,color:colorOf(kid(s,'color'))};
+    });
+    return o;
+  });
+  return kids(kid(root,'cellXfs'),'xf').map(function(n){
+    var a=kid(n,'alignment'), id=n.getAttribute('numFmtId')||0;
+    return normStyle({font:fonts[n.getAttribute('fontId')||0],fill:fills[n.getAttribute('fillId')||0],border:borders[n.getAttribute('borderId')||0],
+      numFmt:fmts[id]||tab[id],
+      alignment:a&&{horizontal:a.getAttribute('horizontal'),vertical:a.getAttribute('vertical'),wrapText:isOn(a.getAttribute('wrapText')),indent:+a.getAttribute('indent')||0}});
+  });
+}
+/* xfs: normalised styles by file index. Returns put(r,c,index), which skips blank cells that would look empty anyway. */
+function stylePutter(s,xfs){
+  var ids=xfs.map(function(o){ return o?internStyle(o):-1; });
+  return function(r,c,i){
+    var id=ids[i]; if(id===undefined || id<0) return;
+    var a=addrOf(r,c), cell=s[a];
+    if(cell) cell.xi=id;
+    else if(xfs[i].bg||xfs[i].b){ s[a]={t:'z',xi:id}; extendRef(s,r,c); }
+  };
+}
+/* Whole-row and whole-column formatting, applied to cells the file does not list, inside the used range only. */
+function fillGaps(s,seen,rowXf,colXf,put){
+  if(!s['!ref'] || !(rowXf.length||colXf.length)) return;
+  var e=U.decode_range(s['!ref']).e, mc=Math.max(e.c,Math.min(colXf.length,MAXC)-1), r, c, x;
+  for(r=0;r<=e.r;r++) for(c=0;c<=mc;c++){
+    if(rowXf[r]===undefined && colXf[c]===undefined) continue;
+    if(seen.has(r*16384+c)) continue;
+    x=rowXf[r]!==undefined ? rowXf[r] : colXf[c];
+    put(r,c,x);
+  }
+}
+function readXlsxStyles(book,b){
+  var z=openParts(b), wbPath=relOf(z.rels(''),'officeDocument')||'xl/workbook.xml', wx=z.xml(wbPath);
+  if(!wx) return false;
+  var rl=z.rels(wbPath), th=z.xml(relOf(rl,'theme')), st=z.xml(relOf(rl,'styles')), ok=false;
+  if(th) readTheme(th);
+  var xfs=st?readStyleSheet(st):[];
+  kids(kid(wx,'sheets'),'sheet').forEach(function(sn){
+    var s=book.Sheets[sn.getAttribute('name')], rid=null;
+    Array.prototype.forEach.call(sn.attributes,function(a){ if(a.localName==='id' && a.namespaceURI) rid=a.value; });
+    var rel=rl.filter(function(r){ return r.id===rid; })[0];
+    if(!s || !rel || rel.type!=='worksheet') return;
+    try{
+      var x=z.xml(rel.path); if(!x) return;
+      readSheetStyles(s,x,xfs);
+      ok=true;
+      z.rels(rel.path).forEach(function(r){ if(r.type==='table') tableStyle(s,z.xml(r.path)); });
+    }catch(e){ console.warn('styles',e); }
+  });
+  return ok;
+}
+function readSheetStyles(s,x,xfs){
+  var put=stylePutter(s,xfs), vw=kid(kid(x,'sheetViews'),'sheetView'), pane=kid(vw,'pane');
+  if(pane && /^frozen/.test(pane.getAttribute('state')||'')){
+    var fz={c:+pane.getAttribute('xSplit')||0,r:+pane.getAttribute('ySplit')||0};
+    if(fz.c||fz.r) s['!freeze']=fz;
+  }
+  if(vw && /^(0|false)$/.test(vw.getAttribute('showGridLines')||'')) s['!nogrid']=1;
+  var df=+(kid(x,'sheetFormatPr')||x).getAttribute('defaultColWidth');
+  s['!defw']=df ? Math.round(df*7+5) : 64;
+  s['!fx']=1;
+  var cw=[], rw=[], colXf=[], rowXf=[], seen=new Set();
+  kids(kid(x,'cols'),'col').forEach(function(n){
+    var w=+n.getAttribute('width'), hd=isOn(n.getAttribute('hidden')), xf=+n.getAttribute('style')||0;
+    var to=Math.min(+n.getAttribute('max'),MAXC);
+    for(var i=+n.getAttribute('min')-1;i<to;i++){
+      if(w||hd) cw[i]={wpx:w?Math.round(w*7+5):undefined,hidden:hd};
+      if(xf && xfs[xf] && (xfs[xf].bg||xfs[xf].b) && (to<MAXC||i<30)) colXf[i]=xf;
+    }
+  });
+  if(cw.length) s['!cols']=cw; else delete s['!cols'];
+  var r=-1;
+  kids(kid(x,'sheetData'),'row').forEach(function(n){
+    r=n.hasAttribute('r') ? +n.getAttribute('r')-1 : r+1;
+    var ht=+n.getAttribute('ht'), hd=isOn(n.getAttribute('hidden')), c=-1;
+    if(ht||hd) rw[r]={hpt:ht||undefined,hpx:ht?Math.round(ht*4/3):undefined,hidden:hd};
+    if(isOn(n.getAttribute('customFormat')) && n.getAttribute('s')) rowXf[r]=+n.getAttribute('s');
+    for(var k=n.firstElementChild;k;k=k.nextElementSibling){
+      if(k.localName!=='c') continue;
+      var ref=k.getAttribute('r');
+      c=ref ? U.decode_col(ref.replace(/[0-9$]/g,'')) : c+1;
+      seen.add(r*16384+c);
+      put(r,c,+k.getAttribute('s')||0);
+    }
+  });
+  if(rw.length) s['!rows']=rw; else delete s['!rows'];
+  fillGaps(s,seen,rowXf,colXf,put);
+}
+/* Built-in table styles Medium 1-7 (Medium 2 is Excel's default). The cell's own formatting wins. */
+function tableStyle(s,t){
+  var si=kid(t,'tableStyleInfo'), m=/^TableStyleMedium([1-7])$/.exec((si&&si.getAttribute('name'))||'');
+  if(!m) return;
+  var pal=themeHex||DEFTHEME, base=pal[m[1]==='1'?1:+m[1]+2], band=tintHex(base,0.8), line={s:'thin',c:tintHex(base,0.4)};
+  var g=U.decode_range(t.getAttribute('ref')), hdr=t.getAttribute('headerRowCount')!=='0', tot=+t.getAttribute('totalsRowCount')>0;
+  var stripes=isOn(si.getAttribute('showRowStripes')), first=g.s.r+(hdr?1:0);
+  for(var r=g.s.r;r<=g.e.r;r++) for(var c=g.s.c;c<=g.e.c;c++){
+    var a=addrOf(r,c), cell=s[a]||(s[a]={t:'z'}), o=styleOf(cell), f=o.f||{}, b=o.b||{}, head=hdr&&r===g.s.r, total=tot&&r===g.e.r;
+    if(head){
+      if(!o.bg){ o.bg=base; if(!f.c||f.c===pal[1]) f.c=pal[0]; }
+      f.b=1;
+    } else if(total) f.b=1;
+    else if(stripes && !o.bg && (r-first)%2===0) o.bg=band;
+    if(!b.top) b.top=total?{s:'double',c:base}:line;
+    if(!b.bottom && r===g.e.r) b.bottom=line;
+    if(!b.left && c===g.s.c) b.left=line;
+    if(!b.right && c===g.e.c) b.right=line;
+    if(Object.keys(f).length) o.f=f;
+    o.b=b;
+    cell.xi=internStyle(o);
+  }
+  extendRef(s,g.e.r,g.e.c);
+}
+/* .xls (BIFF8) formatting records */
+function readXlsStyles(book,b){
+  var z=XLSX.CFB.read(b,{type:'buffer'}), ent=XLSX.CFB.find(z,'Workbook')||XLSX.CFB.find(z,'/Workbook');
+  if(!ent) return false;
+  var d=ent.content instanceof Uint8Array ? ent.content : new Uint8Array(ent.content), dv=new DataView(d.buffer,d.byteOffset,d.byteLength);
+  function u8(p){ return d[p]; }
+  function u16(p){ return dv.getUint16(p,true); }
+  function u32(p){ return dv.getUint32(p,true); }
+  function str(p,n,wide){ var o=''; for(var i=0;i<n;i++) o+=String.fromCharCode(wide?u16(p+i*2):u8(p+i)); return o; }
+  function walk(p,fn){
+    while(p+4<=d.length){
+      var id=u16(p), n=u16(p+2);
+      if(id===0x0A || p+4+n>d.length) return;
+      fn(id,p+4,n); p+=4+n;
+    }
+  }
+  if(u16(0)!==0x809 || u16(4)!==0x600) return false;
+  var fonts=[], xf=[], fmts={}, sheets=[], tab=SSF.get_table();
+  walk(0,function(id,p){
+    if(id===0x31){
+      if(fonts.length===4) fonts.push(null); /* index 4 is never used in the file format */
+      fonts.push({size:u16(p)/20,italic:!!(u16(p+2)&2),strike:!!(u16(p+2)&8),color:{indexed:u16(p+4)},bold:u16(p+6)>=600,
+        underline:u8(p+10)>0,name:str(p+16,u8(p+14),u8(p+15)&1)});
+    }
+    else if(id===0x41E) fmts[u16(p)]=str(p+5,u16(p+2),u8(p+4)&1);
+    else if(id===0xE0) xf.push(p);
+    else if(id===0x92){
+      indexedHex=INDEXED.slice();
+      for(var i=0,n=u16(p);i<n;i++) indexedHex[8+i]=[0,1,2].map(function(k){ return ('0'+u8(p+2+i*4+k).toString(16)).slice(-2); }).join('').toUpperCase();
+    }
+    else if(id===0x85) sheets.push({pos:u32(p),type:u8(p+5),name:str(p+8,u8(p+6),u8(p+7)&1)});
+  });
+  var LS=[,'thin','medium','dashed','dotted','thick','double','hair','mediumDashed','dashDot','mediumDashDot','dashDotDot','mediumDashDotDot','slantDashDot'];
+  var HA=[,'left','center','right','fill','justify','centerContinuous','distributed'], VA=['top','center','bottom','justify','distributed'];
+  var xfs=xf.map(function(p){
+    var al=u8(p+6), b1=u32(p+10), b2=u32(p+14), fg=u16(p+18)&127, bd={};
+    function side(k,st,ic){ if(LS[st]) bd[k]={style:LS[st],color:{indexed:ic}}; }
+    side('left',b1&15,(b1>>>16)&127); side('right',(b1>>>4)&15,(b1>>>23)&127);
+    side('top',(b1>>>8)&15,b2&127); side('bottom',(b1>>>12)&15,(b2>>>7)&127);
+    return normStyle({font:fonts[u16(p)],numFmt:fmts[u16(p+2)]||tab[u16(p+2)],border:bd,
+      fill:(b2>>>26)===1?{type:'pattern',pattern:'solid',fgColor:{indexed:fg}}:null,
+      alignment:{horizontal:HA[al&7],vertical:VA[(al>>>4)&7],wrapText:!!(al&8),indent:u8(p+8)&15}});
+  });
+  var ok=false;
+  sheets.forEach(function(sh){
+    var s=book.Sheets[sh.name]; if(!s || sh.type!==0) return;
+    try{
+    var put=stylePutter(s,xfs), cw=[], rw=[], colXf=[], rowXf=[], seen=new Set(), frozen=false, dw=0, sw=0;
+    function cell(r,c,x){ seen.add(r*16384+c); put(r,c,x); }
+    walk(sh.pos,function(id,p,n){
+      var i, r, c;
+      switch(id){
+        case 0x55: dw=u16(p); break;
+        case 0x99: sw=u16(p)/256; break;
+        case 0x7D:
+          var to=Math.min(u16(p+2),MAXC-1), w=u16(p+4)/256, x=u16(p+6), hd=!!(u16(p+8)&1);
+          for(i=u16(p);i<=to;i++){
+            cw[i]={wpx:w?Math.round(w*7):undefined,hidden:hd};
+            if(xfs[x] && (xfs[x].bg||xfs[x].b) && (to<MAXC-1||i<30)) colXf[i]=x;
+          }
+          break;
+        case 0x208:
+          var g=u32(p+12), ht=(u16(p+6)&0x7FFF)/20;
+          r=u16(p);
+          if((ht && !(u16(p+6)&0x8000)) || (g&0x20)) rw[r]={hpt:ht||undefined,hpx:ht?Math.round(ht*4/3):undefined,hidden:!!(g&0x20)};
+          if(g&0x80) rowXf[r]=(g>>>16)&0xFFF;
+          break;
+        case 0x23E: if(!(u16(p)&2)) s['!nogrid']=1; frozen=!!(u16(p)&8); break;
+        case 0x41: if(frozen && (u16(p)||u16(p+2))) s['!freeze']={c:u16(p),r:u16(p+2)}; break;
+        case 0xBD: for(r=u16(p),c=u16(p+2),i=4;i+6<=n-2;i+=6) cell(r,c++,u16(p+i)); break;
+        case 0xBE: for(r=u16(p),c=u16(p+2),i=4;i+2<=n-2;i+=2) cell(r,c++,u16(p+i)); break;
+        case 0x06: case 0x201: case 0x203: case 0x204: case 0x205: case 0x27E: case 0xFD: case 0xD6:
+          cell(u16(p),u16(p+2),u16(p+4));
+      }
+    });
+    s['!defw']=sw ? Math.round(sw*7) : (dw ? dw*7+5 : 64);
+    s['!fx']=1;
+    if(cw.length) s['!cols']=cw; else delete s['!cols'];
+    if(rw.length) s['!rows']=rw; else delete s['!rows'];
+    fillGaps(s,seen,rowXf,colXf,put);
+    ok=true;
+    }catch(e){ console.warn('styles',e); }
+  });
+  return ok;
 }
 function inkVar(hex){ return lum(hex)<0.12 ? 'var(--fg)' : '#'+hex; }
 function bcss(side,b){ return 'border-'+side+':'+(BW[b.s]||'1px solid')+' '+inkVar(b.c)+';'; }
@@ -1282,12 +1535,9 @@ function loadFile(file){
       book=XLSX.read(buf,{type:'array',cellNF:true,cellFormula:true});
     }
     if(!book.SheetNames.length) throw new Error('empty');
-    var isX=!isText && /^(xlsx|xlsm|xltx|xltm)$/.test(ext);
-    var stylesP=isX ? loadStyles(book,buf) : Promise.resolve(false);
-    return stylesP.then(function(ok){
-      install(book,file.name,isText?'csv':(ok?'styled':ext));
-      setStatus('已開啟 '+file.name);
-    });
+    var styled=!isText && loadStyles(book,buf);
+    install(book,file.name,isText?'csv':(styled?'styled':ext));
+    setStatus('已開啟 '+file.name);
   }).catch(function(){
     setStatus('無法開啟這個檔案。請確認是 Excel 或 CSV 檔(有密碼保護的檔案不支援)。');
   });
@@ -1594,6 +1844,7 @@ document.addEventListener('keydown',function(e){
     else if(!tf && (k==='y' || (k==='z' && e.shiftKey))){ e.preventDefault(); redo(); }
   }
   else if(e.key==='Escape' && !menuEl.hidden){ closeMenus(); }
+  else if(e.key==='Escape' && !bdEl.hidden && !editing){ closeBorders(); el.wrap.focus({preventScroll:true}); }
 });
 function inTextField(){ return /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement===el.fx; }
 document.addEventListener('copy',function(e){
@@ -1848,31 +2099,139 @@ function fmtCmd(name,arg){
   }
   syncTools();
 }
-function borderCmd(kind){
-  var b=bounds();
-  var top=/^(all|outer|thick|top|none)$/.test(kind), bot=/^(all|outer|thick|bottom|none)$/.test(kind);
-  var lef=/^(all|outer|thick|left|none)$/.test(kind), rig=/^(all|outer|thick|right|none)$/.test(kind);
-  function mk(st){ return {s:st,c:'000000'}; }
+/* ---------- borders ---------- */
+var BKINDS=[
+  ['all','全部框線',{top:1,bottom:1,left:1,right:1,h:1,v:1}],['outer','外框',{top:1,bottom:1,left:1,right:1}],
+  ['inner','內框線',{h:1,v:1}],['none','無框線',{top:1,bottom:1,left:1,right:1,h:1,v:1}],
+  ['top','上框線',{top:1}],['bottom','下框線',{bottom:1}],['left','左框線',{left:1}],['right','右框線',{right:1}],
+  ['h','內橫線',{h:1}],['v','內直線',{v:1}]
+];
+var BSTYLES=[['thin','幼線'],['medium','中線'],['thick','粗線'],['dashed','虛線'],['dotted','點線'],['double','雙線']];
+var BCOLORS=[['000000','黑色'],['7F7F7F','灰色'],['FF0000','紅色'],['FFC000','橙色'],['00B050','綠色'],['0070C0','藍色'],['7030A0','紫色']];
+var bdEl=$('bdpanel'), bdKind='all', bdStyle='thin', bdColor='000000';
+function borderKind(k){ return BKINDS.filter(function(x){ return x[0]===k; })[0]; }
+/* Calls fn(r,c,side,r2,c2,side2) for every line in the set; the second cell shares the same line from the other side. */
+function eachEdge(b,set,fn){
+  for(var r=b.r0;r<=b.r1;r++) for(var c=b.c0;c<=b.c1;c++){
+    if(r===b.r0 && set.top) fn(r,c,'top',r-1,c,'bottom');
+    if(r===b.r1 ? set.bottom : set.h) fn(r,c,'bottom',r+1,c,'top');
+    if(c===b.c0 && set.left) fn(r,c,'left',r,c-1,'right');
+    if(c===b.c1 ? set.right : set.v) fn(r,c,'right',r,c+1,'left');
+  }
+}
+/* True when every line in the set exists (and, if asked, already has the chosen style and colour). */
+function hasBorders(b,set,exact){
+  if((b.r1-b.r0+1)*(b.c1-b.c0+1)>20000) return false;
+  var s=curSheet(), n=0, ok=true;
+  eachEdge(b,set,function(r,c,sd,r2,c2,sd2){
+    if(!ok) return;
+    n++;
+    var x=bAt(s,r,c,sd)||(r2>=0&&c2>=0?bAt(s,r2,c2,sd2):null);
+    if(!x || (exact && (x.s!==bdStyle||x.c!==bdColor))) ok=false;
+  });
+  return ok && n>0;
+}
+function borderCmd(kind,toggle){
+  if(editing) endEdit(true);
+  commitFx();
+  var b=bounds(), set=borderKind(kind)[2], off=(kind==='none')||(toggle&&hasBorders(b,set,true));
+  var line=off?null:{s:bdStyle,c:bdColor};
+  function put(bd,sd,own){ if(line && own) bd[sd]={s:line.s,c:line.c}; else delete bd[sd]; }
   applyStyle(b,function(st,r,c){
-    var inside=(r>=b.r0&&r<=b.r1&&c>=b.c0&&c<=b.c1), bd=st.b||(st.b={});
-    if(inside){
-      var isT=r===b.r0, isB=r===b.r1, isL=c===b.c0, isR=c===b.c1, line=(kind==='thick')?'medium':'thin';
-      switch(kind){
-        case 'all': bd.top=mk('thin'); bd.bottom=mk('thin'); bd.left=mk('thin'); bd.right=mk('thin'); break;
-        case 'outer': case 'thick':
-          if(isT) bd.top=mk(line); if(isB) bd.bottom=mk(line); if(isL) bd.left=mk(line); if(isR) bd.right=mk(line); break;
-        case 'top': if(isT) bd.top=mk('thin'); break;
-        case 'bottom': if(isB) bd.bottom=mk('thin'); break;
-        case 'left': if(isL) bd.left=mk('thin'); break;
-        case 'right': if(isR) bd.right=mk('thin'); break;
-        case 'none': delete bd.top; delete bd.bottom; delete bd.left; delete bd.right; break;
-      }
-    } else {
-      if(c>=b.c0&&c<=b.c1){ if(r===b.r0-1&&top) delete bd.bottom; if(r===b.r1+1&&bot) delete bd.top; }
-      if(r>=b.r0&&r<=b.r1){ if(c===b.c0-1&&lef) delete bd.right; if(c===b.c1+1&&rig) delete bd.left; }
+    var inR=(r>=b.r0&&r<=b.r1), inC=(c>=b.c0&&c<=b.c1), bd=st.b||(st.b={});
+    if(inR&&inC){
+      if(r===b.r0?set.top:set.h) put(bd,'top',true);
+      if(r===b.r1?set.bottom:set.h) put(bd,'bottom',true);
+      if(c===b.c0?set.left:set.v) put(bd,'left',true);
+      if(c===b.c1?set.right:set.v) put(bd,'right',true);
+    } else if(inC){
+      if(r===b.r0-1&&set.top) put(bd,'bottom'); if(r===b.r1+1&&set.bottom) put(bd,'top');
+    } else if(inR){
+      if(c===b.c0-1&&set.left) put(bd,'right'); if(c===b.c1+1&&set.right) put(bd,'left');
     }
   },1);
+  if(kind!=='none'){ bdKind=kind; $('btnBorder').title='套用'+borderKind(kind)[1]; $('bdIcon').innerHTML=borderIcon(kind); }
+  syncBorders();
 }
+function borderIcon(kind){
+  var set=kind==='none'?{}:borderKind(kind)[2], h='';
+  [['top','M3 3H21'],['bottom','M3 21H21'],['left','M3 3V21'],['right','M21 3V21'],['h','M3 12H21'],['v','M12 3V21']].forEach(function(e){
+    h+='<path d="'+e[1]+'" stroke="currentColor" fill="none" '+(set[e[0]]?'stroke-width="2.4" stroke-linecap="square"':'stroke-width="1.2" stroke-dasharray="1.2 2.4" opacity=".5"')+'/>';
+  });
+  return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">'+h+'</svg>';
+}
+function buildBorderPanel(){
+  function btn(cls,attr,label,inner){ return '<button type="button" class="'+cls+'" '+attr+' aria-label="'+label+'" title="'+label+'">'+inner+'</button>'; }
+  var h='<div class="bdhead"><span>框線</span>'+btn('bdx','data-x="1"','關閉','✕')+'</div><div class="bdkinds">';
+  BKINDS.forEach(function(k){ h+=btn('bdk','data-kind="'+k[0]+'"',k[1],borderIcon(k[0])+'<span>'+k[1]+'</span>'); });
+  h+='</div><div class="bdlabel">線條(用於之後畫的線)</div><div class="bdstyles">';
+  BSTYLES.forEach(function(k){ h+=btn('bds','data-style="'+k[0]+'"',k[1],'<i style="border-top:'+BW[k[0]]+'"></i><span>'+k[1]+'</span>'); });
+  h+='</div><div class="bdlabel">顏色</div><div class="bdcolors">';
+  BCOLORS.forEach(function(k){ h+=btn('bdc','data-color="'+k[0]+'"',k[1],'<i style="background:'+inkVar(k[0])+'"></i>'); });
+  bdEl.innerHTML=h+btn('bdc more','data-more="1"','自訂顏色','<i id="bdCustom"></i>')+'</div>';
+}
+function syncBorders(){
+  if(bdEl.hidden || !wb) return;
+  var b=bounds();
+  function mark(x,on){ x.classList.toggle('on',on); x.setAttribute('aria-pressed',on?'true':'false'); }
+  bdEl.querySelectorAll('[data-kind]').forEach(function(x){
+    var k=x.dataset.kind, one=b.r0===b.r1&&b.c0===b.c1;
+    x.disabled=(k==='h'&&b.r0===b.r1)||(k==='v'&&b.c0===b.c1)||(k==='inner'&&one);
+    if(k!=='none') mark(x,!x.disabled&&hasBorders(b,borderKind(k)[2]));
+  });
+  bdEl.querySelectorAll('[data-style]').forEach(function(x){ mark(x,x.dataset.style===bdStyle); });
+  var preset=false;
+  bdEl.querySelectorAll('[data-color]').forEach(function(x){ var on=x.dataset.color===bdColor; preset=preset||on; mark(x,on); });
+  mark(bdEl.querySelector('[data-more]'),!preset);
+  $('bdCustom').style.background=preset?'':'#'+bdColor;
+}
+/* Like Excel, the pen only affects lines drawn from now on. */
+function setPen(st,col){ if(st) bdStyle=st; if(col) bdColor=col; syncBorders(); }
+function closeBorders(){ bdEl.hidden=true; el.wrap.classList.remove('bdmode'); $('btnBorderMore').setAttribute('aria-expanded','false'); }
+function moveBorders(x,y){
+  bdEl.style.left=Math.max(4,Math.min(x,window.innerWidth-bdEl.offsetWidth-4))+'px';
+  bdEl.style.top=Math.max(4,Math.min(y,window.innerHeight-bdEl.offsetHeight-4))+'px';
+}
+function openBorders(btn){
+  if(!bdEl.hidden){ closeBorders(); return; }
+  if(!bdEl.firstChild) buildBorderPanel();
+  closeMenus(); bdEl.hidden=false; el.wrap.classList.add('bdmode');
+  $('btnBorderMore').setAttribute('aria-expanded','true');
+  syncBorders();
+  /* open under the button, or beside the selection if that would cover it */
+  var r=btn.getBoundingClientRect(), b=bounds(), a=tdAt(b.r0,b.c0), z=tdAt(b.r1,b.c1)||a, w=bdEl.offsetWidth, x=r.left, y=r.bottom+4;
+  if(a){
+    var p=a.getBoundingClientRect(), q=z.getBoundingClientRect();
+    if(p.left<x+w && q.right>x && p.top<y+bdEl.offsetHeight && q.bottom>y){
+      if(q.right+12+w<=window.innerWidth) x=q.right+12; else if(p.left-12-w>=0) x=p.left-12-w;
+    }
+  }
+  moveBorders(x,y);
+}
+bdEl.addEventListener('mousedown',function(e){ e.preventDefault(); }); /* keep keyboard focus in the sheet */
+bdEl.addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b||b.disabled) return;
+  var d=b.dataset;
+  if(d.x) closeBorders();
+  else if(d.kind) borderCmd(d.kind,true);
+  else if(d.style) setPen(d.style);
+  else if(d.color) setPen(null,d.color);
+  else if(d.more){
+    colorIn.value='#'+bdColor.toLowerCase();
+    colorIn.onchange=function(){ setPen(null,colorIn.value.slice(1).toUpperCase()); };
+    colorIn.click(); return;
+  }
+  if(!editing && !bdEl.contains(document.activeElement)) el.wrap.focus({preventScroll:true});
+});
+bdEl.addEventListener('pointerdown',function(e){
+  if(!e.target.closest('.bdhead') || e.target.closest('button')) return;
+  var r=bdEl.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top;
+  bdEl.setPointerCapture(e.pointerId);
+  function mv(ev){ moveBorders(ev.clientX-dx,ev.clientY-dy); }
+  function up(){ ['pointerup','pointercancel'].forEach(function(n){ bdEl.removeEventListener(n,up); }); bdEl.removeEventListener('pointermove',mv); }
+  bdEl.addEventListener('pointermove',mv); bdEl.addEventListener('pointerup',up); bdEl.addEventListener('pointercancel',up);
+});
+window.addEventListener('resize',function(){ if(!bdEl.hidden) moveBorders(bdEl.offsetLeft,bdEl.offsetTop); });
 function mergeAt(s,r,c){
   var ms=s['!merges']||[];
   for(var i=0;i<ms.length;i++){ var m=ms[i]; if(r>=m.s.r&&r<=m.e.r&&c>=m.s.c&&c<=m.e.c) return i; }
@@ -1937,6 +2296,7 @@ function syncTools(){
     if(!placed) fs.appendChild(o);
   }
   fs.value=sz;
+  syncBorders();
 }
 function clearFormats(){ fmtCmd('clear'); }
 function deleteCells(){
@@ -1948,6 +2308,7 @@ function deleteCells(){
 }
 
 /* toolbar wiring */
+$('bdIcon').innerHTML=borderIcon(bdKind);
 $('fmtbar').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b) return;
   if(b.dataset.fmt){
@@ -1960,18 +2321,8 @@ $('fmtbar').addEventListener('click',function(e){
     case 'btnColor': fmtCmd('color',lastColor); break;
     case 'btnColorMore': showPalette(b.parentNode,'color'); return;
     case 'btnBorder':
-      menuAt(b,[
-        {label:'全部框線',fn:function(){ borderCmd('all'); }},
-        {label:'外框',fn:function(){ borderCmd('outer'); }},
-        {label:'粗外框',fn:function(){ borderCmd('thick'); }},
-        '-',
-        {label:'上框線',fn:function(){ borderCmd('top'); }},
-        {label:'下框線',fn:function(){ borderCmd('bottom'); }},
-        {label:'左框線',fn:function(){ borderCmd('left'); }},
-        {label:'右框線',fn:function(){ borderCmd('right'); }},
-        '-',
-        {label:'無框線',fn:function(){ borderCmd('none'); }}
-      ]); return;
+      borderCmd(bdKind); break;
+    case 'btnBorderMore': openBorders(b.parentNode); return;
     case 'btnVAlign':
       menuAt(b,[
         {label:'靠上',fn:function(){ fmtCmd('valign','top'); }},
