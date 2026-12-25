@@ -51,10 +51,15 @@ body{
 .vh{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
 .top{display:flex; align-items:center; gap:4px; padding:8px 10px 4px}
 .logo{width:24px; height:24px; border-radius:5px; margin:0 6px 0 2px; flex:none}
+.rtabs{display:flex; flex:none; margin-right:10px}
+.rtabs button{font:inherit; font-size:14px; height:34px; padding:0 13px; border:0; border-radius:6px; background:transparent; color:var(--muted); cursor:pointer; position:relative}
+.rtabs button:hover{background:var(--hover); color:var(--fg)}
+.rtabs button[aria-selected="true"]{color:var(--fg); font-weight:600}
+.rtabs button[aria-selected="true"]::after{content:''; position:absolute; left:13px; right:13px; bottom:1px; height:3px; border-radius:2px; background:var(--accent)}
 .file{display:flex; align-items:center; gap:10px; min-width:0; flex:1 1 auto; margin-right:8px}
 .file b{font-size:15px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0}
 .dirty{font-size:12px; color:var(--danger); white-space:nowrap}
-.actions{display:flex; gap:4px; flex:none; margin-left:4px}
+
 
 .btn{
   font:inherit; font-size:13px; padding:6px 11px; border:1px solid var(--line-strong);
@@ -216,7 +221,9 @@ select.sel{font:inherit; font-size:13px; height:30px; margin:0 4px; padding:0 4p
 .fillbox{position:absolute; border:2px dashed var(--accent); pointer-events:none; z-index:3}
 .tabedit{font:inherit; font-size:13px; padding:4px 8px; border:1px solid var(--accent); border-radius:6px; background:var(--surface); color:var(--fg); width:9em}
 @media (max-width:760px){
-  .top .btn:not(.primary) .lb{display:none}
+  .top{flex-wrap:wrap}
+  .rtabs{order:9; flex:1 1 100%; margin:0}
+  .rtabs button{flex:1 1 auto}
 }
 @media (max-width:560px){
   .logo,.status,.top .btn .lb,.top .sep{display:none}
@@ -231,20 +238,27 @@ select.sel{font:inherit; font-size:13px; height:30px; margin:0 4px; padding:0 4p
   <header class="top">
     <h1 class="vh">Excel 編輯器</h1>
     <img class="logo" src="icon.svg" alt="">
+    <div class="rtabs" id="rtabs" role="tablist" aria-label="工具分頁">
+      <button type="button" role="tab" id="rt-file" aria-controls="p-file" aria-selected="false" tabindex="-1">檔案</button>
+      <button type="button" role="tab" id="rt-fmt" aria-controls="fmtbar" aria-selected="true">格式</button>
+      <button type="button" role="tab" id="rt-data" aria-controls="p-data" aria-selected="false" tabindex="-1">資料</button>
+      <button type="button" role="tab" id="rt-view" aria-controls="p-view" aria-selected="false" tabindex="-1">檢視</button>
+    </div>
     <div class="file"><b id="fileName">—</b><span class="dirty" id="dirty" hidden>● 未儲存</span></div>
     <button class="btn" id="btnUndo" type="button" title="復原 (Ctrl+Z)" aria-label="復原 (Ctrl+Z)" disabled><i data-i="undo"></i></button>
     <button class="btn" id="btnRedo" type="button" title="重做 (Ctrl+Y)" aria-label="重做 (Ctrl+Y)" disabled><i data-i="redo"></i></button>
     <button class="btn" id="btnFind" type="button" title="搜尋與取代 (Ctrl+F)" aria-label="搜尋與取代 (Ctrl+F)"><i data-i="find"></i></button>
-    <span class="sep"></span>
-    <div class="actions">
-    <button class="btn" id="btnNew" type="button" title="新增空白檔" aria-label="新增空白檔"><i data-i="new"></i><span class="lb">新增</span></button>
-    <button class="btn" id="btnOpen" type="button" title="開啟檔案" aria-label="開啟檔案"><i data-i="open"></i><span class="lb">開啟</span></button>
-    <button class="btn" id="btnCsv" type="button" title="匯出 CSV" aria-label="匯出 CSV"><i data-i="csv"></i><span class="lb">匯出 CSV</span></button>
     <button class="btn primary" id="btnSave" type="button" title="儲存 .xlsx (Ctrl+S)" aria-label="儲存 .xlsx (Ctrl+S)"><i data-i="save"></i><span class="lb">儲存</span></button>
-    </div>
   </header>
 
-  <div class="tools" id="fmtbar" role="toolbar" aria-label="編輯工具">
+  <div class="tools" id="p-file" role="tabpanel" aria-labelledby="rt-file" hidden>
+    <button class="btn" id="btnNew" type="button" title="新增空白檔"><i data-i="new"></i><span class="lb">新增空白檔</span></button>
+    <button class="btn" id="btnOpen" type="button" title="開啟 Excel 或 CSV 檔案"><i data-i="open"></i><span class="lb">開啟檔案</span></button>
+    <span class="sep"></span>
+    <button class="btn" data-act="save" type="button" title="儲存 .xlsx (Ctrl+S)"><i data-i="save"></i><span class="lb">儲存 .xlsx</span></button>
+    <button class="btn" id="btnCsv" type="button" title="將目前工作表匯出為 CSV"><i data-i="csv"></i><span class="lb">匯出 CSV</span></button>
+  </div>
+  <div class="tools" id="fmtbar" role="tabpanel" aria-labelledby="rt-fmt">
     <button class="btn" data-fmt="bold" type="button" title="粗體 (Ctrl+B)" aria-label="粗體 (Ctrl+B)" aria-pressed="false"><i data-i="bold"></i></button>
     <button class="btn" data-fmt="italic" type="button" title="斜體 (Ctrl+I)" aria-label="斜體 (Ctrl+I)" aria-pressed="false"><i data-i="italic"></i></button>
     <button class="btn" data-fmt="underline" type="button" title="底線 (Ctrl+U)" aria-label="底線 (Ctrl+U)" aria-pressed="false"><i data-i="underline"></i></button>
@@ -268,10 +282,29 @@ select.sel{font:inherit; font-size:13px; height:30px; margin:0 4px; padding:0 4p
     <button class="btn" data-fmt="decDec" type="button" title="減少小數位數" aria-label="減少小數位數"><span class="lb">−.0</span></button>
     <button class="btn" data-fmt="decInc" type="button" title="增加小數位數" aria-label="增加小數位數"><span class="lb">+.0</span></button>
     <button class="btn" data-fmt="clear" type="button" title="清除格式" aria-label="清除格式"><i data-i="clear"></i></button>
+  </div>
+  <div class="tools" id="p-data" role="tabpanel" aria-labelledby="rt-data" hidden>
+    <button class="btn" data-act="insRow" type="button" title="在選取列上方插入列(選幾列就插幾列)"><i data-i="insRow"></i><span class="lb">插入列</span></button>
+    <button class="btn" data-act="delRow" type="button" title="刪除選取的所有列"><i data-i="delRow"></i><span class="lb">刪除列</span></button>
+    <button class="btn" data-act="insCol" type="button" title="在選取欄左方插入欄(選幾欄就插幾欄)"><i data-i="insCol"></i><span class="lb">插入欄</span></button>
+    <button class="btn" data-act="delCol" type="button" title="刪除選取的所有欄"><i data-i="delCol"></i><span class="lb">刪除欄</span></button>
     <span class="sep"></span>
-    <button class="btn" id="btnRC" type="button" title="插入或刪除列、欄" aria-label="插入或刪除列、欄"><span class="lb">列欄</span><i data-i="car"></i></button>
-    <button class="btn" id="btnSort" type="button" title="排序" aria-label="排序"><span class="lb">排序</span><i data-i="car"></i></button>
-    <button class="btn" id="btnView" type="button" title="凍結、標題和外觀" aria-label="凍結、標題和外觀"><span class="lb">檢視</span><i data-i="car"></i></button>
+    <button class="btn" data-act="asc" type="button" title="依選取欄由小到大排序"><i data-i="asc"></i><span class="lb">小到大</span></button>
+    <button class="btn" data-act="desc" type="button" title="依選取欄由大到小排序"><i data-i="desc"></i><span class="lb">大到小</span></button>
+    <span class="sep"></span>
+    <button class="btn" data-act="replace" type="button" title="搜尋與取代 (Ctrl+H)"><i data-i="find"></i><span class="lb">搜尋與取代</span></button>
+  </div>
+  <div class="tools" id="p-view" role="tabpanel" aria-labelledby="rt-view" hidden>
+    <button class="btn" data-act="hdrR" type="button" title="用第一列的內容作為欄名" aria-pressed="false"><i data-i="hdrR"></i><span class="lb">首列作欄名</span></button>
+    <button class="btn" data-act="hdrC" type="button" title="用第一欄的內容作為列名" aria-pressed="false"><i data-i="hdrC"></i><span class="lb">首欄作列名</span></button>
+    <span class="sep"></span>
+    <button class="btn" data-act="fzRow" type="button" title="捲動時保留第一列" aria-pressed="false"><i data-i="fzRow"></i><span class="lb">凍結首列</span></button>
+    <button class="btn" data-act="fzCol" type="button" title="捲動時保留第一欄" aria-pressed="false"><i data-i="fzCol"></i><span class="lb">凍結首欄</span></button>
+    <button class="btn" data-act="fzSel" type="button" title="凍結目前儲存格的上方和左方" aria-pressed="false"><i data-i="fzSel"></i><span class="lb">凍結至此</span></button>
+    <span class="sep"></span>
+    <button class="btn" data-act="light" type="button" title="淺色外觀" aria-pressed="false"><i data-i="sun"></i><span class="lb">淺色</span></button>
+    <button class="btn" data-act="dark" type="button" title="深色外觀" aria-pressed="false"><i data-i="moon"></i><span class="lb">深色</span></button>
+    <button class="btn" data-act="auto" type="button" title="跟隨系統外觀" aria-pressed="false"><i data-i="auto"></i><span class="lb">自動</span></button>
   </div>
 
   <div class="note" id="note" hidden></div>
@@ -335,6 +368,10 @@ var ICONS={
   fill:'m11 4 8 8-7 7a1.500 1.500 0 0 1-2 0l-5.500-5.500a1.500 1.500 0 0 1 0-2zM8 7l3-3M4.500 12.500H18.500M21 15v3', color:'M6 19 12 4l6 15M8.200 13.500h7.600',
   alignL:'M4 6h16M4 10.500h10M4 15h16M4 19.500h10', alignC:'M4 6h16M7 10.500h10M4 15h16M7 19.500h10', alignR:'M4 6h16M10 10.500h10M4 15h16M10 19.500h10',
   valign:'M4 12h16M12 3v5.500M9.500 6.500 12 9l2.500-2.500M12 21v-5.500M9.500 17.500 12 15l2.500 2.500', wrap:'M4 6h16M4 12h13a3 3 0 0 1 0 6h-4M15 15.500 12.500 18l2.500 2.500M4 18h5', merge:'M4 5h16v14H4zM7 12h3.500M8.800 10l2 2-2 2M17 12h-3.500M15.200 10l-2 2 2 2',
+  insRow:'M4 14h16v6H4zM12 3v7M8.500 6.500h7', delRow:'M4 14h16v6H4zM9 4l6 6M15 4l-6 6', insCol:'M14 4h6v16h-6zM3 12h7M6.500 8.500v7', delCol:'M14 4h6v16h-6zM4 9l6 6M10 9l-6 6',
+  asc:'M7 4v16M3.500 16.500 7 20l3.500-3.500M14 6h3M14 11h5M14 16h7', desc:'M7 4v16M3.500 16.500 7 20l3.500-3.500M14 6h7M14 11h5M14 16h3',
+  hdrR:'M4 5h16v14H4zM4 10h16M8 7.500h8', hdrC:'M4 5h16v14H4zM10 5v14M7 9v6', fzRow:'M4 5h16v14H4zM4 10h16M4 7.500h16', fzCol:'M4 5h16v14H4zM10 5v14M7 5v14', fzSel:'M4 5h16v14H4zM4 10h16M10 5v14',
+  sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400', moon:'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z', auto:'M3 5h18v12H3zM9 21h6M12 17v4',
   clear:'m9 19-5-5L14 4l6 6-9 9zM9 9l6 6M8 20h12', plus:'M12 5v14M5 12h14', minus:'M5 12h14'
 };
 document.querySelectorAll('[data-i]').forEach(function(n){
@@ -2465,6 +2502,7 @@ function syncTools(){
   }
   fs.value=sz;
   syncBorders();
+  syncView();
 }
 function clearFormats(){ fmtCmd('clear'); }
 function deleteCells(){
@@ -2491,17 +2529,6 @@ $('fmtbar').addEventListener('click',function(e){
     case 'btnBorder':
       borderCmd(bdKind); break;
     case 'btnBorderMore': openBorders(b.parentNode); return;
-    case 'btnRC': {
-      var g=bounds(), nr=g.r1-g.r0+1, nc=g.c1-g.c0+1;
-      if(wholeColsSelected(g)) nr=1; if(wholeRowsSelected(g)) nc=1;
-      menuAt(b,[
-        {label:'在上方插入 '+plural(nr,'列'),fn:function(){ structural('r',g.r0,nr,1); }},
-        {label:'在左方插入 '+plural(nc,'欄'),fn:function(){ structural('c',g.c0,nc,1); }},
-        '-',
-        {label:'刪除 '+plural(nr,'列'),fn:function(){ structural('r',g.r0,nr,-1); }},
-        {label:'刪除 '+plural(nc,'欄'),fn:function(){ structural('c',g.c0,nc,-1); }}
-      ]); return; }
-    case 'btnSort': case 'btnView': return; /* have their own handlers */
     case 'btnVAlign':
       menuAt(b,[
         {label:'靠上',fn:function(){ fmtCmd('valign','top'); }},
@@ -2516,10 +2543,7 @@ $('fmtbar').addEventListener('click',function(e){
 $('fsz').addEventListener('change',function(){ fmtCmd('size',+this.value); el.wrap.focus({preventScroll:true}); });
 $('btnRedo').addEventListener('click',function(){ redo(); el.wrap.focus({preventScroll:true}); });
 $('btnFind').addEventListener('click',function(){ openFind(false); });
-$('btnSort').addEventListener('click',function(){
-  menuAt(this,[{label:'由 A 到 Z 排序(小到大)',fn:function(){ sortCmd(true); }},{label:'由 Z 到 A 排序(大到小)',fn:function(){ sortCmd(false); }}]);
-});
-/* ---------- view menu: headers, freezing, light or dark ---------- */
+/* ---------- toolbar tabs, and the data and view tools ---------- */
 var theme='';
 try{ theme=localStorage.getItem('excelTheme')||''; if(!/^(light|dark)$/.test(theme)) theme=''; if(theme) document.documentElement.dataset.theme=theme; }catch(e){}
 function setTheme(t){
@@ -2527,21 +2551,58 @@ function setTheme(t){
   if(t) document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme;
   try{ if(t) localStorage.setItem('excelTheme',t); else localStorage.removeItem('excelTheme'); }catch(e){}
 }
-$('btnView').addEventListener('click',function(){
-  var s=curSheet(), tick=function(x){ return x?'✓':''; };
-  menuAt(this,[
-    {label:'第一列作為欄名',hint:tick(s['!hdrR']),fn:function(){ headerCmd('r'); }},
-    {label:'第一欄作為列名',hint:tick(s['!hdrC']),fn:function(){ headerCmd('c'); }},
-    '-',
-    {label:'凍結首列',fn:function(){ freezeCmd('row'); }},
-    {label:'凍結首欄',fn:function(){ freezeCmd('col'); }},
-    {label:'凍結目前位置的上方和左方',fn:function(){ freezeCmd('sel'); }},
-    {label:'取消凍結窗格',disabled:!s['!freeze'],fn:function(){ freezeCmd('none'); }},
-    '-',
-    {label:'外觀:跟隨系統',hint:tick(!theme),fn:function(){ setTheme(''); }},
-    {label:'外觀:淺色',hint:tick(theme==='light'),fn:function(){ setTheme('light'); }},
-    {label:'外觀:深色',hint:tick(theme==='dark'),fn:function(){ setTheme('dark'); }}
-  ]);
+var rtabs=Array.prototype.slice.call(document.querySelectorAll('#rtabs button'));
+function showTab(t){
+  closeMenus();
+  if(t.id!=='rt-fmt') closeBorders();
+  rtabs.forEach(function(x){
+    var on=x===t;
+    x.setAttribute('aria-selected',on?'true':'false'); x.tabIndex=on?0:-1;
+    $(x.getAttribute('aria-controls')).hidden=!on;
+  });
+}
+$('rtabs').addEventListener('click',function(e){ var t=e.target.closest('button'); if(t) showTab(t); });
+$('rtabs').addEventListener('keydown',function(e){
+  var d=e.key==='ArrowRight'?1:(e.key==='ArrowLeft'?-1:0), i=rtabs.indexOf(document.activeElement);
+  if(!d||i<0) return;
+  e.preventDefault(); var t=rtabs[(i+d+rtabs.length)%rtabs.length]; showTab(t); t.focus();
+});
+function syncView(){
+  var s=curSheet(), f=s['!freeze'], h=hdrR(), hc=hdrC();
+  var on={hdrR:!!h,hdrC:!!hc,fzRow:!!f&&f.r===1&&!f.c,fzCol:!!f&&f.c===1&&!f.r,light:theme==='light',dark:theme==='dark',auto:!theme};
+  on.fzSel=!!f&&!on.fzRow&&!on.fzCol;
+  Object.keys(on).forEach(function(k){
+    var b=document.querySelector('#p-view [data-act="'+k+'"]');
+    b.classList.toggle('on',on[k]); b.setAttribute('aria-pressed',on[k]?'true':'false');
+  });
+}
+/* Pressing a freeze button that is already on releases the panes. */
+function toolCmd(act,isOn){
+  var q=bounds(), nr=wholeColsSelected(q)?1:q.r1-q.r0+1, nc=wholeRowsSelected(q)?1:q.c1-q.c0+1;
+  switch(act){
+    case 'save': saveXlsx(); break;
+    case 'insRow': structural('r',q.r0,nr,1); break;
+    case 'delRow': structural('r',q.r0,nr,-1); break;
+    case 'insCol': structural('c',q.c0,nc,1); break;
+    case 'delCol': structural('c',q.c0,nc,-1); break;
+    case 'asc': sortCmd(true); break;
+    case 'desc': sortCmd(false); break;
+    case 'replace': openFind(true); return;
+    case 'hdrR': headerCmd('r'); break;
+    case 'hdrC': headerCmd('c'); break;
+    case 'fzRow': freezeCmd(isOn?'none':'row'); break;
+    case 'fzCol': freezeCmd(isOn?'none':'col'); break;
+    case 'fzSel': freezeCmd(isOn?'none':'sel'); break;
+    case 'light': case 'dark': setTheme(act); syncView(); break;
+    case 'auto': setTheme(''); syncView(); break;
+  }
+  el.wrap.focus({preventScroll:true});
+}
+document.querySelectorAll('#p-file,#p-data,#p-view').forEach(function(p){
+  p.addEventListener('click',function(e){
+    var b=e.target.closest('[data-act]');
+    if(b) toolCmd(b.dataset.act,b.classList.contains('on'));
+  });
 });
 /* Zoom buttons keep the editor focused, so a half-typed formula survives. */
 document.querySelector('.zoom').addEventListener('mousedown',function(e){ e.preventDefault(); });
