@@ -204,6 +204,30 @@ select.sel{font:inherit; font-size:13px; height:30px; margin:0 4px; padding:0 4p
 .bdmode td.sel:not(.editing){outline:none}
 .bdmode td.sel.rg{background-image:linear-gradient(var(--accent-soft),var(--accent-soft))}
 .bdmode .fillh{visibility:hidden}
+.fb{position:absolute; right:calc(2px*var(--z,1)); bottom:calc(2px*var(--z,1)); width:calc(16px*var(--z,1)); height:calc(16px*var(--z,1)); padding:0; border:1px solid var(--line-strong); border-radius:3px; background:var(--surface); color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:1}
+.fb svg{width:80%; height:80%}
+.fb:hover{color:var(--fg); border-color:var(--muted)}
+.fb.act{background:var(--accent); border-color:var(--accent); color:var(--accent-fg)}
+@media (any-pointer:coarse){.fb::after{content:''; position:absolute; inset:-4px -2px -2px -10px}}
+td.hasf{position:relative; padding-right:calc(21px*var(--z,1))}
+.ch.hasf .hn{padding-right:calc(20px*var(--z,1))}
+tr.flt .rh{color:var(--accent); font-weight:600}
+.fpanel{z-index:56; width:264px; max-width:calc(100vw - 8px); font-size:13px}
+.fpanel button{font:inherit}
+.fphead{font-weight:600; padding:2px 4px 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.fpsort{display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:8px}
+.fpsort button{display:flex; align-items:center; justify-content:center; gap:6px; height:36px; border:0; border-radius:6px; background:var(--hover); color:var(--fg); cursor:pointer}
+.fpsort button.on{background:var(--accent-soft); color:var(--accent)}
+#fpq{font:inherit; width:100%; height:34px; padding:0 8px; border:1px solid var(--line-strong); border-radius:6px; background:var(--surface); color:var(--fg)}
+.fplist{height:min(230px,34vh); overflow:auto; margin:6px 0; overscroll-behavior:contain}
+.fplist label{display:flex; align-items:center; gap:8px; min-height:32px; padding:0 6px; border-radius:5px; cursor:pointer}
+.fplist label:hover{background:var(--hover)}
+.fplist span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.fplist small,.fplist p{color:var(--muted)}
+.fplist p{margin:8px 6px}
+.fplist input{width:17px; height:17px; margin:0; accent-color:var(--accent); flex:none}
+.fpfoot{display:flex; gap:6px}
+.fpfoot span{flex:1}
 .sw{width:20px; height:20px; padding:0; border:1px solid var(--line-strong); border-radius:3px; cursor:pointer}
 .sw:hover{outline:2px solid var(--accent); outline-offset:1px}
 #colorIn{position:fixed; left:-100px; top:0; width:1px; height:1px; opacity:0; pointer-events:none}
@@ -289,6 +313,8 @@ select.sel{font:inherit; font-size:13px; height:30px; margin:0 4px; padding:0 4p
     <button class="btn" data-act="insCol" type="button" title="在選取欄左方插入欄(選幾欄就插幾欄)"><i data-i="insCol"></i><span class="lb">插入欄</span></button>
     <button class="btn" data-act="delCol" type="button" title="刪除選取的所有欄"><i data-i="delCol"></i><span class="lb">刪除欄</span></button>
     <span class="sep"></span>
+    <button class="btn" data-act="flt" type="button" title="在標題列加上篩選箭嘴 (Ctrl+Shift+L)" aria-pressed="false"><i data-i="filter"></i><span class="lb">篩選</span></button>
+    <button class="btn" data-act="fltClear" type="button" title="顯示全部列" disabled><i data-i="filterX"></i><span class="lb">清除篩選</span></button>
     <button class="btn" data-act="asc" type="button" title="依選取欄由小到大排序"><i data-i="asc"></i><span class="lb">小到大</span></button>
     <button class="btn" data-act="desc" type="button" title="依選取欄由大到小排序"><i data-i="desc"></i><span class="lb">大到小</span></button>
     <span class="sep"></span>
@@ -347,6 +373,7 @@ select.sel{font:inherit; font-size:13px; height:30px; margin:0 4px; padding:0 4p
 </div>
 <div class="menu" id="menu" role="menu" hidden></div>
 <div class="pal" id="pal" hidden></div>
+<div class="pal fpanel" id="fpanel" role="dialog" aria-label="篩選和排序" hidden></div>
 <div class="pal bdpanel" id="bdpanel" role="dialog" aria-label="框線" hidden></div>
 <input type="color" id="colorIn" tabindex="-1" aria-hidden="true">
 <input type="file" id="picker" accept=".xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt" hidden>
@@ -369,15 +396,20 @@ var ICONS={
   alignL:'M4 6h16M4 10.500h10M4 15h16M4 19.500h10', alignC:'M4 6h16M7 10.500h10M4 15h16M7 19.500h10', alignR:'M4 6h16M10 10.500h10M4 15h16M10 19.500h10',
   valign:'M4 12h16M12 3v5.500M9.500 6.500 12 9l2.500-2.500M12 21v-5.500M9.500 17.500 12 15l2.500 2.500', wrap:'M4 6h16M4 12h13a3 3 0 0 1 0 6h-4M15 15.500 12.500 18l2.500 2.500M4 18h5', merge:'M4 5h16v14H4zM7 12h3.500M8.800 10l2 2-2 2M17 12h-3.500M15.200 10l-2 2 2 2',
   insRow:'M4 14h16v6H4zM12 3v7M8.500 6.500h7', delRow:'M4 14h16v6H4zM9 4l6 6M15 4l-6 6', insCol:'M14 4h6v16h-6zM3 12h7M6.500 8.500v7', delCol:'M14 4h6v16h-6zM4 9l6 6M10 9l-6 6',
+  filter:'M4 5h16l-6.200 7.500V19l-3.600-2v-4.500z', filterX:'M4 5h13l-5 6.500V18l-3.500-2v-4.500zM16 14l5 5M21 14l-5 5',
   asc:'M7 4v16M3.500 16.500 7 20l3.500-3.500M14 6h3M14 11h5M14 16h7', desc:'M7 4v16M3.500 16.500 7 20l3.500-3.500M14 6h7M14 11h5M14 16h3',
   hdrR:'M4 5h16v14H4zM4 10h16M8 7.500h8', hdrC:'M4 5h16v14H4zM10 5v14M7 9v6', fzRow:'M4 5h16v14H4zM4 10h16M4 7.500h16', fzCol:'M4 5h16v14H4zM10 5v14M7 5v14', fzSel:'M4 5h16v14H4zM4 10h16M10 5v14',
   sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400', moon:'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z', auto:'M3 5h18v12H3zM9 21h6M12 17v4',
   clear:'m9 19-5-5L14 4l6 6-9 9zM9 9l6 6M8 20h12', plus:'M12 5v14M5 12h14', minus:'M5 12h14'
 };
+function svgIcon(k){
+  var w=/^(fill|color)$/.test(k)?17:19;
+  return '<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'" fill="none" stroke="currentColor" stroke-width="'+(k==='bold'?2.6:1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICONS[k]+'"/></svg>';
+}
 document.querySelectorAll('[data-i]').forEach(function(n){
   var k=n.dataset.i, t=document.createElement('template');
   t.innerHTML = k==='car' ? '<svg class="car" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.500 3 5 6.800 8.500 3" fill="none" stroke="currentColor" stroke-width="1.600"/></svg>'
-    : '<svg viewBox="0 0 24 24" width="'+(/^(fill|color)$/.test(k)?17:19)+'" height="'+(/^(fill|color)$/.test(k)?17:19)+'" fill="none" stroke="currentColor" stroke-width="'+(k==='bold'?2.6:1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICONS[k]+'"/></svg>';
+    : svgIcon(k);
   n.replaceWith(t.content);
 });
 if(!window.XLSX){
@@ -917,6 +949,23 @@ function readSheetStyles(s,x,xfs){
   });
   if(rw.length) s['!rows']=rw; else delete s['!rows'];
   fillGaps(s,seen,rowXf,colXf,put);
+  readFilter(s,kid(x,'autoFilter'));
+}
+/* Criteria can be of kinds not offered here (dates, top 10, conditions), so the allowed values are taken from the rows
+   the file shows. Its hidden rows then belong to the filter, not to the row settings. */
+function readFilter(s,n){
+  if(!n || !n.getAttribute('ref')) return;
+  var g=U.decode_range(n.getAttribute('ref')), rows=s['!rows']||[], f={r0:g.s.r,r1:g.e.r,c0:g.s.c,c1:Math.min(g.e.c,MAXC-1),cols:{},hid:{}}, r;
+  if(f.c1<f.c0) return;
+  for(r=f.r0+1;r<=f.r1;r++) if(rows[r]&&rows[r].hidden){ f.hid[r]=1; rows[r].hidden=false; }
+  kids(n,'filterColumn').forEach(function(k){
+    var c=f.c0+(+k.getAttribute('colId')), set=new Set();
+    if(!k.firstElementChild || c>f.c1) return;
+    for(var q=f.r0+1;q<=f.r1;q++) if(!f.hid[q]) set.add(filterText(s,q,c));
+    f.cols[c]=Array.from(set);
+  });
+  f.on=Object.keys(f.hid).length>0;
+  s['!flt']=f;
 }
 /* Built-in table styles Medium 1-7 (Medium 2 is Excel's default). The cell's own formatting wins. */
 function tableStyle(s,t){
@@ -1123,11 +1172,16 @@ function buildXlsx(){
       else if(cell.t==='e') xc.value={error:cell.w||'#VALUE!'};
       styleOut(xc, cell.xi!==undefined ? xstab[cell.xi] : null, cell.z);
     });
+    var fl=s['!flt'];
+    if(fl){
+      ws.autoFilter=addrOf(fl.r0,fl.c0)+':'+addrOf(fl.r1,fl.c1);
+      Object.keys(fl.hid).forEach(function(k){ ws.getRow(+k+1).hidden=true; });
+    }
     (s['!merges']||[]).forEach(function(m){
       try{ ws.mergeCells(m.s.r+1,m.s.c+1,m.e.r+1,m.e.c+1); }catch(e){}
     });
   });
-  return X.xlsx.writeBuffer().then(function(buf){ return new Blob([buf],{type:XLSX_MIME}); });
+  return X.xlsx.writeBuffer().then(function(buf){ return new Blob([addFilterValues(buf)],{type:XLSX_MIME}); });
 }
 
 /* ---------- sheet view ---------- */
@@ -1228,6 +1282,7 @@ function fillScreen(s,v){
   var w=46, i, cs=s['!cols']||[], need=el.wrap.clientWidth/zoom, rows=Math.ceil(el.wrap.clientHeight/(20*zoom))+2;
   for(i=0;i<v.cols;i++) w+=colW(cs[i],s['!defw']);
   while(w<need && v.cols<MAXC){ w+=colW(cs[v.cols],s['!defw']); v.cols++; }
+  rows+=Object.keys(hidMap(s)).length;
   if(v.rows<rows) v.rows=rows;
 }
 var fitTimer=null;
@@ -1243,7 +1298,8 @@ window.addEventListener('resize',function(){
 function render(){
   var s=curSheet(), v=ensureView(cur);
   fillScreen(s,v);
-  var rowsShown=Math.min(v.rows,v.limit);
+  var H=hidMap(s), F=s['!flt'], left=v.limit, rowsShown=0; /* the limit counts visible rows only */
+  while(rowsShown<v.rows && left>0){ if(!H[rowsShown]) left--; rowsShown++; }
   var tl={}, hid={}, h0=hdrR(), c00=hdrC(); /* rows and columns moved into the headers */
   (s['!merges']||[]).forEach(function(m){
     if(m.e.r<h0||m.e.c<c00) return;
@@ -1261,13 +1317,14 @@ function render(){
   for(r=0;r<rowsShown;r++){
     var ro=rowsArr[r], hh=20;
     if(ro){ if(ro.hpx) hh=ro.hpx; else if(ro.hpt) hh=ro.hpt*4/3; }
-    hh=r<h0?0:zpx(Math.max(14,Math.round(hh))); rowHs[r]=hh; rowTop[r]=acc; acc+=hh;
+    hh=(r<h0||H[r])?0:zpx(Math.max(14,Math.round(hh))); rowHs[r]=hh; rowTop[r]=acc; acc+=hh;
   }
   h+='</colgroup><thead><tr style="height:'+hhd+'px"><th class="corner"></th>';
-  for(c=0;c<v.cols;c++) h+='<th class="ch" data-c="'+c+'"'+(c<c00?off:'')+'>'+colHead(s,c)+'<i class="rz" data-rz="c"></i></th>';
+  for(c=0;c<v.cols;c++){ var fbt=h0?filterBtn(s,0,c):''; h+='<th class="ch'+(fbt?' hasf':'')+'" data-c="'+c+'"'+(c<c00?off:'')+'>'+colHead(s,c)+fbt+'<i class="rz" data-rz="c"></i></th>'; }
   h+='</tr></thead><tbody>';
   for(r=0;r<rowsShown;r++){
-    h+='<tr style="height:'+rowHs[r]+'px'+(r<h0?';display:none':'')+'"><th class="rh" data-r="'+r+'"'+(r<fr?' style="top:'+rowTop[r]+'px;z-index:3"':'')+'>'+rowHead(s,r)+'<i class="rzr" data-rz="r"></i></th>';
+    if(H[r]){ h+='<tr style="display:none"><th class="rh" data-r="'+r+'"></th></tr>'; continue; }
+    h+='<tr'+(F&&F.on&&r>F.r0&&r<=F.r1?' class="flt"':'')+' style="height:'+rowHs[r]+'px'+(r<h0?';display:none':'')+'"><th class="rh" data-r="'+r+'"'+(r<fr?' style="top:'+rowTop[r]+'px;z-index:3"':'')+'>'+rowHead(s,r)+'<i class="rzr" data-rz="r"></i></th>';
     for(c=0;c<v.cols;c++){
       if(c<c00){ h+='<td data-r="'+r+'" data-c="'+c+'"'+off+'></td>'; continue; }
       var key=r+','+c;
@@ -1295,14 +1352,16 @@ function render(){
         if(c===fc-1) st+='border-right:2px solid var(--line-strong);';
         if(r===fr-1) st+='border-bottom:2px solid var(--line-strong);';
       }
+      var fbn=filterBtn(s,r,c); if(fbn) cls=(cls?cls+' ':'')+'hasf';
       if(findHits.size && findHits.has(key)) cls=(cls?cls+' ':'')+'hit';
-      h+='<td data-r="'+r+'" data-c="'+c+'"'+(cls?' class="'+cls+'"':'')+span+(st?' style="'+esc(st)+'"':'')+'>'+esc(display(cell))+'</td>';
+      h+='<td data-r="'+r+'" data-c="'+c+'"'+(cls?' class="'+cls+'"':'')+span+(st?' style="'+esc(st)+'"':'')+'>'+esc(display(cell))+fbn+'</td>';
     }
     h+='</tr>';
   }
   h+='</tbody>';
   el.grid.style.width=total+'px';
   el.grid.className=(s['!fx']?'fx':'')+(s['!nogrid']?' ng':'');
+  if(fpState) closeFilter();
   el.grid.innerHTML=h;
   if(rowsShown<v.rows){
     el.more.innerHTML='<button class="btn more" id="more" type="button">顯示更多列(目前 '+rowsShown+' / '+v.rows+')</button>';
@@ -1376,11 +1435,11 @@ function applySel(scroll){
 }
 function fmtNum(x){ return String(+Number(x).toPrecision(12)); }
 function cellsInRange(b){
-  var s=curSheet(), out=[];
+  var s=curSheet(), out=[], H=hidMap(s); /* rows hidden by a filter are never touched */
   Object.keys(s).forEach(function(k){
     if(k.charAt(0)==='!') return;
     var a=U.decode_cell(k);
-    if(a.r>=b.r0&&a.r<=b.r1&&a.c>=b.c0&&a.c<=b.c1) out.push(a);
+    if(a.r>=b.r0&&a.r<=b.r1&&a.c>=b.c0&&a.c<=b.c1&&!H[a.r]) out.push(a);
   });
   return out;
 }
@@ -1390,7 +1449,8 @@ function selSummary(b){
     var cell=s[addrOf(a.r,a.c)];
     if(cell.v!==undefined && cell.v!==''){ n++; if(cell.t==='n'){ cnt++; sum+=cell.v; } }
   });
-  var t='已選取 '+(b.r1-b.r0+1)+' 列 × '+(b.c1-b.c0+1)+' 欄(有內容 '+n+' 格)';
+  var hd=Object.keys(hidMap(s)).filter(function(k){ return +k>=b.r0&&+k<=b.r1; }).length;
+  var t='已選取 '+(b.r1-b.r0+1-hd)+' 列 × '+(b.c1-b.c0+1)+' 欄(有內容 '+n+' 格)';
   if(cnt) t+=' · 總和 '+fmtNum(sum)+' · 平均 '+fmtNum(sum/cnt);
   return t;
 }
@@ -1470,7 +1530,7 @@ function select(r,c){
 function extendTo(r,c){
   commitFx();
   var v=ensureView(cur);
-  ext={r:Math.max(0,Math.min(v.rows-1,r)), c:Math.max(0,Math.min(v.cols-1,c))};
+  ext={r:visibleRow(Math.max(0,Math.min(v.rows-1,r)),r<ext.r?-1:1), c:Math.max(0,Math.min(v.cols-1,c))};
   if(ext.r>=v.limit){ v.limit=ext.r+200; render(); }
   else applySel(true);
 }
@@ -1493,7 +1553,7 @@ function move(dr,dc){
   var v=ensureView(cur);
   if(dr>0 && sel.r>=v.rows-1){ v.rows+=20; render(); }
   if(dc>0 && sel.c>=v.cols-1 && v.cols<MAXC){ v.cols+=1; render(); }
-  select(Math.max(0,Math.min(v.rows-1,sel.r+dr)), Math.max(0,Math.min(v.cols-1,sel.c+dc)));
+  select(visibleRow(Math.max(0,Math.min(v.rows-1,sel.r+dr)),dr<0?-1:1), Math.max(0,Math.min(v.cols-1,sel.c+dc)));
 }
 function startEdit(r,c,initial){
   if(editing) return;
@@ -1660,6 +1720,7 @@ function shiftOnce(s,v,ax,idx,n){
     s[k]=cell;
   });
   adjMerges(s,ax,idx,n);
+  shiftFilter(s,ax,idx,n);
   if(ax==='c'){
     var cols=s['!cols'];
     if(cols){ if(n>0) cols.splice(idx,0,{wpx:96}); else cols.splice(idx,1); }
@@ -1676,12 +1737,19 @@ function structural(ax,idx,count,n){
   var s=curSheet(), v=ensureView(cur), total=(ax==='r')?v.rows:v.cols;
   if(n<0){ if(total<=1) return; count=Math.min(count,total-1); }
   pushUndo({k:'sheet',sheet:cur,snap:snapshot(s),view:{rows:v.rows,cols:v.cols,limit:v.limit}});
-  for(var i=0;i<count;i++) shiftOnce(s,v,ax,idx,n);
+  var H=hidMap(s), done=0;
+  for(var i=count-1;i>=0;i--){
+    if(n<0 && ax==='r' && H[idx+i]) continue; /* deleting a filtered selection keeps the hidden rows */
+    shiftOnce(s,v,ax,n<0?idx+i:idx,n); done++;
+  }
+  count=done;
   recomputeRef(s);
   if(sel.r>=v.rows) sel.r=v.rows-1;
   if(sel.c>=v.cols) sel.c=v.cols-1;
   ext={r:sel.r,c:sel.c};
-  recalc(false); markDirty(); render();
+  recalc(false); applyFilter(s);
+  sel={r:visibleRow(sel.r,1),c:sel.c}; ext={r:sel.r,c:sel.c};
+  markDirty(); render();
   setStatus((n>0?'已插入 ':'已刪除 ')+count+(ax==='r'?' 列':' 欄'));
 }
 
@@ -1689,6 +1757,7 @@ function structural(ax,idx,count,n){
 function switchSheet(name){
   if(editing) endEdit(true);
   commitFx();
+  closeFilter();
   cur=name; sel={r:0,c:0}; ext={r:0,c:0};
   recalc(true);
   renderTabs(); render();
@@ -1837,7 +1906,9 @@ function rangeText(){
   var r1=rg?Math.max(b.r0,Math.min(b.r1,rg.e.r)):b.r0;
   var c1=rg?Math.max(b.c0,Math.min(b.c1,rg.e.c)):b.c0;
   var rows=[], r, c;
+  var H=hidMap(s);
   for(r=b.r0;r<=r1;r++){
+    if(H[r]) continue;
     var line=[];
     for(c=b.c0;c<=c1;c++){
       var t=display(s[addrOf(r,c)]);
@@ -1855,12 +1926,12 @@ function pasteBlock(text){
   if(rows.length===1 && rows[0].length===1 && (b.r0!==b.r1||b.c0!==b.c1)){
     var r1=Math.min(b.r1,v.rows-1);
     if((r1-b.r0+1)*(b.c1-b.c0+1)>20000){ setStatus('選取範圍太大,無法一次貼上'); return; }
-    for(r=b.r0;r<=r1;r++) for(c=b.c0;c<=b.c1;c++) edits.push([r,c,rows[0][0]]);
+    for(r=b.r0;r<=r1;r++) if(!hidMap()[r]) for(c=b.c0;c<=b.c1;c++) edits.push([r,c,rows[0][0]]);
   } else {
-    var wmax=0;
-    rows.forEach(function(row,i){ wmax=Math.max(wmax,row.length); row.forEach(function(val,j){ edits.push([b.r0+i,b.c0+j,val]); }); });
+    var wmax=0, to=visibleRows(b.r0,rows.length);
+    rows.forEach(function(row,i){ wmax=Math.max(wmax,row.length); row.forEach(function(val,j){ edits.push([to[i],b.c0+j,val]); }); });
     sel={r:b.r0,c:b.c0};
-    ext={r:b.r0+rows.length-1,c:Math.min(MAXC-1,b.c0+wmax-1)};
+    ext={r:to[to.length-1],c:Math.min(MAXC-1,b.c0+wmax-1)};
   }
   applyEdits(edits);
   setStatus('已貼上 '+edits.length+' 個儲存格');
@@ -1925,6 +1996,7 @@ function stopDrag(commit){
 }
 el.grid.addEventListener('mousedown',function(e){
   if(e.button!==0) return;
+  if(e.target.closest('.fb') && !canPick()){ e.preventDefault(); e.stopPropagation(); return; }
   var rzh=e.target.closest('[data-rz]');
   if(rzh){ if(editing) endEdit(true); e.preventDefault(); e.stopPropagation(); startResize(rzh,e); return; }
   var td=e.target.closest('td');
@@ -1965,7 +2037,7 @@ window.addEventListener('blur',function(){ endResize(); stopDrag(); });
 el.grid.addEventListener('input',endPick);
 el.fx.addEventListener('input',endPick);
 el.grid.addEventListener('dblclick',function(e){
-  if(pick) return;
+  if(pick || e.target.closest('.fb')) return;
   var rzh=e.target.closest('[data-rz]');
   if(rzh){
     e.preventDefault();
@@ -2014,6 +2086,7 @@ el.wrap.addEventListener('keydown',function(e){
     else if(kl==='ArrowUp'||kl==='ArrowDown'||kl==='ArrowLeft'||kl==='ArrowRight'){
       var dr=kl==='ArrowUp'?-1:(kl==='ArrowDown'?1:0), dc=kl==='ArrowLeft'?-1:(kl==='ArrowRight'?1:0);
       var from=e.shiftKey?ext:sel, tg=jumpTarget(from.r,from.c,dr,dc);
+      tg.r=visibleRow(tg.r,dr<0?-1:1);
       if(e.shiftKey) extendTo(tg.r,tg.c); else select(tg.r,tg.c);
     }
     else hit=false;
@@ -2028,7 +2101,7 @@ el.wrap.addEventListener('keydown',function(e){
     e.preventDefault();
     var pg=pageRows()*(e.key==='PageDown'?1:-1), nr2=Math.max(0,sel.r+pg);
     var vv=ensureView(cur); if(nr2>=vv.rows) vv.rows=nr2+1;
-    if(e.shiftKey) extendTo(Math.max(0,ext.r+pg),ext.c); else select(nr2,sel.c);
+    if(e.shiftKey) extendTo(Math.max(0,ext.r+pg),ext.c); else select(visibleRow(nr2,pg<0?-1:1),sel.c);
     return;
   }
   if(e.key===' ' && mod){ e.preventDefault(); selectCols(b0.c0,b0.c1); return; }
@@ -2054,7 +2127,8 @@ document.addEventListener('keydown',function(e){
   if(mod && (e.key==='s'||e.key==='S')){ e.preventDefault(); saveXlsx(); }
   else if(mod && !e.altKey && !editing){
     var k=e.key.toLowerCase(), tf=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-    if(k==='f'){ e.preventDefault(); openFind(false); }
+    if(k==='l' && e.shiftKey){ e.preventDefault(); toggleFilter(); }
+    else if(k==='f'){ e.preventDefault(); openFind(false); }
     else if(k==='h'){ e.preventDefault(); openFind(true); }
     else if(!tf && k==='z' && !e.shiftKey){ e.preventDefault(); undo(); }
     else if(!tf && (k==='y' || (k==='z' && e.shiftKey))){ e.preventDefault(); redo(); }
@@ -2086,7 +2160,7 @@ el.fx.addEventListener('focus',function(){ fxCell={r:sel.r,c:sel.c}; fxOrig=el.f
 el.fx.addEventListener('blur',commitFx);
 el.fx.addEventListener('keydown',function(e){
   if(e.isComposing||e.keyCode===229) return;
-  if(e.key==='Enter'){ e.preventDefault(); var r=sel.r; commitFx(); el.wrap.focus({preventScroll:true}); select(Math.min(r+1,ensureView(cur).rows-1),sel.c); }
+  if(e.key==='Enter'){ e.preventDefault(); var r=sel.r; commitFx(); el.wrap.focus({preventScroll:true}); select(visibleRow(Math.min(r+1,ensureView(cur).rows-1),1),sel.c); }
   else if(e.key==='Escape'){ e.preventDefault(); endPick(); nameEdit=false; el.fx.value=fxOrig; fxCell=null; el.wrap.focus({preventScroll:true}); }
 });
 $('btnOpen').addEventListener('click',function(){ el.picker.click(); });
@@ -2232,7 +2306,8 @@ function applyStyle(b,fn,margin){
   var s=curSheet(), m=margin||0, items=[], r, c;
   var r0=Math.max(0,b.r0-m), c0=Math.max(0,b.c0-m), r1=b.r1+m, c1=Math.min(MAXC-1,b.c1+m);
   if((r1-r0+1)*(c1-c0+1)>60000){ setStatus('選取範圍太大,請縮小範圍後再試'); return false; }
-  for(r=r0;r<=r1;r++) for(c=c0;c<=c1;c++){
+  var H=hidMap(s);
+  for(r=r0;r<=r1;r++) if(!H[r]) for(c=c0;c<=c1;c++){
     var a=addrOf(r,c), prev=s[a], st=styleOf(prev);
     var before=JSON.stringify(st), zBefore=prev?prev.z:undefined, snap=prev?clone(prev):null;
     fn(st,r,c,prev);
@@ -2568,7 +2643,9 @@ $('rtabs').addEventListener('keydown',function(e){
   e.preventDefault(); var t=rtabs[(i+d+rtabs.length)%rtabs.length]; showTab(t); t.focus();
 });
 function syncView(){
-  var s=curSheet(), f=s['!freeze'], h=hdrR(), hc=hdrC();
+  var s=curSheet(), f=s['!freeze'], h=hdrR(), hc=hdrC(), fl=s['!flt'], fb=document.querySelector('[data-act="flt"]');
+  fb.classList.toggle('on',!!fl); fb.setAttribute('aria-pressed',fl?'true':'false');
+  document.querySelector('[data-act="fltClear"]').disabled=!(fl&&(filterCols(fl).length||Object.keys(fl.hid).length));
   var on={hdrR:!!h,hdrC:!!hc,fzRow:!!f&&f.r===1&&!f.c,fzCol:!!f&&f.c===1&&!f.r,light:theme==='light',dark:theme==='dark',auto:!theme};
   on.fzSel=!!f&&!on.fzRow&&!on.fzCol;
   Object.keys(on).forEach(function(k){
@@ -2585,6 +2662,8 @@ function toolCmd(act,isOn){
     case 'delRow': structural('r',q.r0,nr,-1); break;
     case 'insCol': structural('c',q.c0,nc,1); break;
     case 'delCol': structural('c',q.c0,nc,-1); break;
+    case 'flt': toggleFilter(); break;
+    case 'fltClear': clearFilters(); break;
     case 'asc': sortCmd(true); break;
     case 'desc': sortCmd(false); break;
     case 'replace': openFind(true); return;
@@ -2869,23 +2948,27 @@ function doFill(S,dir,T,copyOnly){
   var count=vert?(dir==='down'?T.r1-S.r1:S.r0-T.r0):(dir==='right'?T.c1-S.c1:S.c0-T.c0);
   if(count<=0) return;
   if(lines*count>60000){ setStatus('填滿範圍太大'); return; }
+  var H=hidMap(s);
   for(li=0;li<lines;li++){
     var src=[];
     for(i=0;i<n;i++){
       var rr, cc;
       if(vert){ cc=S.c0+li; rr=(dir==='down')?S.r0+i:S.r1-i; }
       else { rr=S.r0+li; cc=(dir==='right')?S.c0+i:S.c1-i; }
-      src.push({r:rr,c:cc,cell:s[addrOf(rr,cc)]});
+      if(!H[rr]) src.push({r:rr,c:cc,cell:s[addrOf(rr,cc)]});
     }
+    if(!src.length) continue;
+    var kk=0;
     var ser=copyOnly?null:seriesOf(src.map(function(x){ return x.cell; }));
     for(k=1;k<=count;k++){
       var tr, tc;
       if(vert){ tc=S.c0+li; tr=(dir==='down')?S.r1+k:S.r0-k; }
       else { tr=S.r0+li; tc=(dir==='right')?S.c1+k:S.c0-k; }
-      if(tr<0||tc<0||tc>=MAXC) continue;
-      var base=src[(k-1)%n], a=addrOf(tr,tc), prev=s[a];
+      if(tr<0||tc<0||tc>=MAXC||H[tr]) continue;
+      kk++;
+      var base=src[(kk-1)%src.length], a=addrOf(tr,tc), prev=s[a];
       items.push([a,prev?clone(prev):null]);
-      var nc=fillCell(base.cell,ser,k,tr-base.r,tc-base.c);
+      var nc=fillCell(base.cell,ser,kk,tr-base.r,tc-base.c);
       if(nc){ s[a]=nc; extendRef(s,tr,tc); } else delete s[a];
       if(tr>=v.rows) v.rows=tr+1;
       if(tc>=v.cols) v.cols=tc+1;
@@ -2922,7 +3005,7 @@ function autoFillDown(){
 function fillByKey(dir){
   var b=bounds(), S, T;
   if(dir==='down'){
-    if(b.r0===b.r1){ if(b.r0===0) return; S={r0:b.r0-1,r1:b.r0-1,c0:b.c0,c1:b.c1}; T={r0:b.r0-1,r1:b.r1,c0:b.c0,c1:b.c1}; }
+    if(b.r0===b.r1){ var up=b.r0?visibleRow(b.r0-1,-1):-1; if(up<0||up>=b.r0) return; S={r0:up,r1:up,c0:b.c0,c1:b.c1}; T={r0:up,r1:b.r1,c0:b.c0,c1:b.c1}; }
     else { S={r0:b.r0,r1:b.r0,c0:b.c0,c1:b.c1}; T=b; }
   } else {
     if(b.c0===b.c1){ if(b.c0===0) return; S={c0:b.c0-1,c1:b.c0-1,r0:b.r0,r1:b.r1}; T={c0:b.c0-1,c1:b.c1,r0:b.r0,r1:b.r1}; }
@@ -2953,13 +3036,15 @@ function fillTarget(p){
 function copyRange(cut){
   var b=bounds(), s=curSheet(), text=rangeText();
   if((b.r1-b.r0+1)*(b.c1-b.c0+1)>50000){ clip=null; return text; }
-  var cells=[], r, c;
+  var cells=[], from=[], H=hidMap(s), r, c;
   for(r=b.r0;r<=b.r1;r++){
+    if(H[r]) continue;
+    from.push(r);
     var row=[];
     for(c=b.c0;c<=b.c1;c++){ var x=s[addrOf(r,c)]; row.push(x?clone(x):null); }
     cells.push(row);
   }
-  clip={text:text,b:b,cells:cells,cut:!!cut,w:b.c1-b.c0+1,h:b.r1-b.r0+1};
+  clip={text:text,b:b,cells:cells,from:from,cut:!!cut,w:b.c1-b.c0+1,h:cells.length};
   return text;
 }
 function pasteInternal(){
@@ -2967,12 +3052,15 @@ function pasteInternal(){
   var fillSel=(W===1&&H===1&&(b.r0!==b.r1||b.c0!==b.c1));
   var tr0=b.r0, tc0=b.c0, tr1=fillSel?b.r1:b.r0+H-1, tc1=Math.min(MAXC-1,fillSel?b.c1:b.c0+W-1), items=[], r, c;
   if((tr1-tr0+1)*(tc1-tc0+1)>60000){ setStatus('貼上範圍太大'); return; }
-  for(r=tr0;r<=tr1;r++) for(c=tc0;c<=tc1;c++){
-    var sr=(r-tr0)%H, sc=(c-tc0)%W, src=clip.cells[sr][sc], a=addrOf(r,c), prev=s[a];
+  var hd=hidMap(s), to=fillSel?[]:visibleRows(tr0,H), ti;
+  if(fillSel){ for(r=tr0;r<=tr1;r++) if(!hd[r]) to.push(r); }
+  tr1=to[to.length-1];
+  for(ti=0;ti<to.length;ti++) for(r=to[ti],c=tc0;c<=tc1;c++){
+    var sr=ti%H, sc=(c-tc0)%W, src=clip.cells[sr][sc], a=addrOf(r,c), prev=s[a];
     items.push([a,prev?clone(prev):null]);
     if(!src){ delete s[a]; continue; }
     var nc=clone(src);
-    if(nc.f){ if(!clip.cut) nc.f=moveFormula(nc.f,r-(clip.b.r0+sr),c-(clip.b.c0+sc)); delete nc.v; delete nc.w; }
+    if(nc.f){ if(!clip.cut) nc.f=moveFormula(nc.f,r-clip.from[sr],c-(clip.b.c0+sc)); delete nc.v; delete nc.w; }
     s[a]=nc; extendRef(s,r,c);
     if(r>=v.rows) v.rows=r+1;
     if(c>=v.cols) v.cols=c+1;
@@ -3017,10 +3105,10 @@ function updateFindCount(){
 function runFind(jump){
   var m=matcher(); findHits.clear(); findList=[]; findIdx=-1;
   if(m){
-    var s=curSheet();
+    var s=curSheet(), H=hidMap(s);
     Object.keys(s).forEach(function(k){
       if(k.charAt(0)==='!') return;
-      var cell=s[k]; if(cell.t==='z') return;
+      var cell=s[k]; if(cell.t==='z' || H[U.decode_cell(k).r]) return;
       if(m(display(cell))||m(raw(cell))) findList.push(U.decode_cell(k));
     });
     findList.sort(function(x,y){ return x.r-y.r||x.c-y.c; });
@@ -3132,21 +3220,26 @@ function sortKey(cell){
   if(cell.t==='b') return {k:2,v:cell.v?1:0};
   return {k:3,v:0};
 }
-function sortCmd(asc){
+/* fc: sort the filter's own table by this column */
+function sortCmd(asc,fc){
   var s=curSheet(), b=bounds(), single=(b.r0===b.r1&&b.c0===b.c1), v=ensureView(cur), R, hasHdr=false, r, c;
   var rg=s['!ref']?U.decode_range(s['!ref']):null;
   if(!rg){ setStatus('工作表沒有資料可排序'); return; }
-  if(single){
+  var F=s['!flt'], byF=false;
+  if(F && fc===undefined && sel.c>=F.c0 && sel.c<=F.c1 && (wholeColsSelected(b) || (single && sel.r>=F.r0 && sel.r<=F.r1))) fc=sel.c;
+  if(F && fc!==undefined){ byF=true; growFilter(s,F); R={r0:F.r0,r1:F.r1,c0:F.c0,c1:F.c1}; hasHdr=true; }
+  else if(single){
     if(!nonEmptyCell(sel.r,sel.c) && !nonEmptyCell(sel.r,sel.c-1) && !nonEmptyCell(sel.r-1,sel.c)){ setStatus('請先選取資料範圍中的儲存格'); return; }
     R=currentRegion(sel.r,sel.c);
   } else {
     R={r0:b.r0,r1:Math.min(b.r1,rg.e.r),c0:b.c0,c1:Math.min(b.c1,rg.e.c)};
     if(wholeColsSelected(b)){ R.r0=0; R.r1=rg.e.r; }
   }
-  var keyCol=(sel.c>=R.c0&&sel.c<=R.c1)?sel.c:R.c0;
+  if(!byF && Object.keys(hidMap(s)).some(function(k){ return +k>=R.r0&&+k<=R.r1; })){ setStatus('範圍內有篩選隱藏的列,請用標題列的箭嘴排序,或先清除篩選'); return; }
+  var keyCol=byF?fc:(sel.c>=R.c0&&sel.c<=R.c1)?sel.c:R.c0;
   var ms=s['!merges']||[];
   for(var i=0;i<ms.length;i++){ var m=ms[i]; if(m.e.r>=R.r0&&m.s.r<=R.r1&&m.e.c>=R.c0&&m.s.c<=R.c1){ setStatus('範圍內有合併儲存格,無法排序'); return; } }
-  if(single || wholeColsSelected(b)){
+  if(!byF && (single || wholeColsSelected(b))){
     var first=[], allText=true, anyNum=false;
     for(c=R.c0;c<=R.c1;c++){
       var f=s[addrOf(R.r0,c)], sk=sortKey(f);
@@ -3187,9 +3280,203 @@ function sortCmd(asc){
       s[a]=cell;
     }
   });
-  sel={r:R.r0,c:R.c0}; ext={r:R.r1,c:R.c1};
-  recalc(false); markDirty(); render();
+  if(byF) F.sort={c:keyCol,asc:asc}; else { sel={r:R.r0,c:R.c0}; ext={r:R.r1,c:R.c1}; }
+  recalc(false); applyFilter(s);
+  if(byF){ sel={r:visibleRow(sel.r,1),c:sel.c}; ext={r:sel.r,c:sel.c}; }
+  markDirty(); render();
   setStatus('已排序 '+rows.length+' 列(依 '+U.encode_col(keyCol)+' 欄'+(asc?'由小到大':'由大到小')+(hasHdr?',第 '+(R.r0+1)+' 列視為標題':'')+')');
+}
+
+/* ---------- row filter ---------- */
+/* s['!flt']: {r0: header row, r1: last data row, c0, c1, cols: {column: [allowed display texts]}, hid: {row: 1}, sort}
+   Hidden rows are worked out when a filter is applied, so a row does not vanish while it is being edited. */
+var fpEl=$('fpanel'), fpState=null;
+var collF=new Intl.Collator('zh-Hant',{numeric:true,sensitivity:'base'});
+function hidMap(s){ s=s||curSheet(); return (s['!flt']&&s['!flt'].hid)||{}; }
+/* Nearest visible row from r, looking in direction d first. */
+function visibleRow(r,d){
+  var h=hidMap(), n=ensureView(cur).rows, x=r;
+  while(h[x] && x>=0 && x<n) x+=d;
+  if(x<0||x>=n||h[x]){ x=r; while(h[x]) x-=d; }
+  return x;
+}
+/* n visible rows starting at r: where pasted lines go. */
+function visibleRows(r,n){ var h=hidMap(), out=[]; for(;out.length<n;r++) if(!h[r]) out.push(r); return out; }
+function filterText(s,r,c){ return display(s[addrOf(r,c)]).trim(); }
+function filterCols(f){ return Object.keys(f.cols).map(Number); }
+function growFilter(s,f){
+  var end=s['!ref']?U.decode_range(s['!ref']).e.r:0, c, any=true;
+  while(any && f.r1<end){ any=false; for(c=f.c0;c<=f.c1;c++) if(nonEmptyCell(f.r1+1,c)) any=true; if(any) f.r1++; }
+}
+function applyFilter(s){
+  var f=s['!flt']; if(!f) return;
+  growFilter(s,f);
+  f.hid={};
+  var sets=filterCols(f).map(function(c){ return {c:c,v:new Set(f.cols[c])}; });
+  if(sets.length) for(var r=f.r0+1;r<=f.r1;r++) if(sets.some(function(x){ return !x.v.has(filterText(s,r,x.c)); })) f.hid[r]=1;
+  f.on=sets.length>0;
+}
+function filterStatus(){
+  var f=curSheet()['!flt'], n=f.r1-f.r0;
+  setStatus(filterCols(f).length?'篩選出 '+(n-Object.keys(f.hid).length)+' / '+n+' 列':'已顯示全部 '+n+' 列');
+}
+function refreshFilter(){
+  applyFilter(curSheet()); sel={r:visibleRow(sel.r,1),c:sel.c}; ext={r:sel.r,c:sel.c};
+  markDirty(); render(); filterStatus();
+}
+function toggleFilter(){
+  if(editing) endEdit(true);
+  commitFx(); closeFilter();
+  var s=curSheet(), b=bounds(), R, c, n;
+  if(s['!flt']){ pushSheetUndo(); delete s['!flt']; markDirty(); render(); setStatus('已關閉篩選'); return; }
+  var rg=s['!ref']?U.decode_range(s['!ref']):null;
+  if(!rg){ setStatus('工作表沒有資料可篩選'); return; }
+  if((b.r0===b.r1&&b.c0===b.c1)||wholeRowsSelected(b)){
+    R=currentRegion(b.r0,wholeRowsSelected(b)?hdrC():b.c0);
+    /* a title line above the table has a single filled cell: the real header is below it */
+    while(R.r0<R.r1 && R.c1>R.c0){ n=0; for(c=R.c0;c<=R.c1;c++) if(nonEmptyCell(R.r0,c)) n++; if(n>1) break; R.r0++; }
+  } else R={r0:wholeColsSelected(b)?0:b.r0,r1:Math.min(b.r1,rg.e.r),c0:b.c0,c1:Math.min(b.c1,rg.e.c)};
+  if(wholeColsSelected(b)) while(R.r0<R.r1){ n=0; for(c=R.c0;c<=R.c1;c++) if(nonEmptyCell(R.r0,c)) n++; if(n) break; R.r0++; }
+  if(hdrR() && R.r0<=1){ R.r0=0; }
+  var f={r0:R.r0,r1:Math.max(R.r0,R.r1),c0:R.c0,c1:Math.min(R.c1,MAXC-1),cols:{},hid:{}};
+  growFilter(s,f);
+  if(f.r1===f.r0 || f.c1<f.c0){ setStatus('請先選取資料範圍中的儲存格,再按「篩選」'); return; }
+  pushSheetUndo(); s['!flt']=f; markDirty(); render();
+  setStatus('按欄名旁的箭嘴可以篩選或排序');
+}
+function clearFilters(){
+  var f=curSheet()['!flt']; if(!f) return;
+  closeFilter(); pushSheetUndo(); f.cols={}; refreshFilter();
+}
+function filterBtn(s,r,c){
+  var f=s['!flt'];
+  if(!f || r!==f.r0 || c<f.c0 || c>f.c1) return '';
+  var on=!!f.cols[c], so=f.sort&&f.sort.c===c;
+  var d=on?'M2 3h12l-4.600 5.500V13L6.600 11V8.500z':(so?(f.sort.asc?'M8 13V3M4.500 6.500 8 3l3.500 3.500':'M8 3v10M4.500 9.500 8 13l3.500-3.500'):'M4 6l4 4.500L12 6');
+  return '<button type="button" tabindex="-1" class="fb'+(on||so?' act':'')+'" data-f="'+c+'" aria-label="篩選或排序 '+U.encode_col(c)+' 欄" title="篩選或排序"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="'+d+'" stroke="currentColor" stroke-width="1.800" fill="'+(on?'currentColor':'none')+'" stroke-linejoin="round"/></svg></button>';
+}
+/* Keeps the filter on the same data when rows or columns are inserted or deleted. */
+function shiftFilter(s,ax,idx,n){
+  var f=s['!flt']; if(!f) return;
+  var a=ax==='r'?'r0':'c0', z=ax==='r'?'r1':'c1';
+  if(n<0 && ax==='r' && idx===f.r0){ delete s['!flt']; return; }
+  if(n>0){ if(idx<=f[a]) f[a]++; if(idx<=f[z]) f[z]++; }
+  else { if(idx<f[a]) f[a]--; if(idx<=f[z]) f[z]--; }
+  if(ax==='c'){
+    var nc={};
+    filterCols(f).forEach(function(c){ if(n<0&&c===idx) return; nc[n>0?(c>=idx?c+1:c):(c>idx?c-1:c)]=f.cols[c]; });
+    f.cols=nc;
+    if(f.sort){ if(n<0&&f.sort.c===idx) delete f.sort; else if(n>0?f.sort.c>=idx:f.sort.c>idx) f.sort={c:f.sort.c+n,asc:f.sort.asc}; }
+  }
+  if(f.c1<f.c0 || f.r1<f.r0) delete s['!flt'];
+}
+function closeFilter(){ fpEl.hidden=true; fpState=null; }
+function openFilter(c,btn){
+  if(editing) endEdit(true);
+  commitFx();
+  if(fpState && fpState.c===c){ closeFilter(); return; }
+  closeMenus();
+  var s=curSheet(), f=s['!flt'], map=new Map(), r, others;
+  growFilter(s,f);
+  /* list only values still visible through the other columns' filters */
+  others=filterCols(f).filter(function(x){ return x!==c; }).map(function(x){ return {c:x,v:new Set(f.cols[x])}; });
+  for(r=f.r0+1;r<=f.r1;r++){
+    if(others.some(function(x){ return !x.v.has(filterText(s,r,x.c)); })) continue;
+    var t=filterText(s,r,c), x=s[addrOf(r,c)], m=map.get(t);
+    if(m) m.n++; else map.set(t,{t:t,n:1,k:sortKey(x)});
+  }
+  var vals=Array.from(map.values()).sort(function(a,b){
+    if(!a.t||!b.t) return a.t?-1:(b.t?1:0);
+    if(a.k&&b.k&&a.k.k===0&&b.k.k===0) return a.k.v-b.k.v;
+    if(a.k&&b.k&&a.k.k!==b.k.k) return a.k.k-b.k.k;
+    return collF.compare(a.t,b.t);
+  });
+  var allow=f.cols[c]?new Set(f.cols[c]):null;
+  vals.forEach(function(v){ v.on=!allow||allow.has(v.t); });
+  fpState={c:c,vals:vals};
+  fpEl.innerHTML='<div class="fphead">'+esc(filterText(s,f.r0,c)||U.encode_col(c)+' 欄')+'</div>'+
+    '<div class="fpsort"><button type="button" data-p="asc">'+svgIcon('asc')+'小到大</button><button type="button" data-p="desc">'+svgIcon('desc')+'大到小</button></div>'+
+    '<input type="search" id="fpq" placeholder="搜尋項目" aria-label="搜尋項目" autocomplete="off" spellcheck="false">'+
+    '<div class="fplist" id="fplist"></div>'+
+    '<div class="fpfoot"><button type="button" class="btn" data-p="clear"'+(f.cols[c]?'':' disabled')+'>清除</button><span></span><button type="button" class="btn" data-p="cancel">取消</button><button type="button" class="btn primary" data-p="ok">確定</button></div>';
+  if(f.sort&&f.sort.c===c) fpEl.querySelector('[data-p="'+(f.sort.asc?'asc':'desc')+'"]').classList.add('on');
+  fpEl.hidden=false;
+  listFilter();
+  var q=btn.getBoundingClientRect(), W=fpEl.offsetWidth, H=fpEl.offsetHeight;
+  fpEl.style.left=Math.max(4,Math.min(q.right-W>4?q.right-W:q.left,window.innerWidth-W-4))+'px';
+  fpEl.style.top=Math.max(4,Math.min(q.bottom+4,window.innerHeight-H-4))+'px';
+}
+function shownValues(){
+  var q=$('fpq').value.trim().toLowerCase();
+  return fpState.vals.filter(function(v){ return !q || v.t.toLowerCase().indexOf(q)>=0; });
+}
+function listFilter(){
+  var vs=shownValues(), on=vs.filter(function(v){ return v.on; }).length, h='';
+  if(!vs.length) h='<p>沒有符合的項目</p>';
+  else {
+    h='<label class="all"><input type="checkbox" data-all="1"'+(on===vs.length?' checked':'')+'><span>'+($('fpq').value.trim()?'全選搜尋結果':'全選')+'</span></label>';
+    vs.slice(0,500).forEach(function(v){
+      h+='<label><input type="checkbox" data-v="'+fpState.vals.indexOf(v)+'"'+(v.on?' checked':'')+'><span>'+(v.t?esc(v.t):'(空白)')+'</span><small>'+v.n+'</small></label>';
+    });
+    if(vs.length>500) h+='<p>還有 '+(vs.length-500)+' 個項目,請用搜尋縮小範圍</p>';
+  }
+  $('fplist').innerHTML=h;
+  var all=fpEl.querySelector('[data-all]'); if(all) all.indeterminate=on>0&&on<vs.length;
+  fpEl.querySelector('[data-p="ok"]').disabled=!on;
+}
+function commitFilter(){
+  var s=curSheet(), f=s['!flt'], vs=shownValues().filter(function(v){ return v.on; }), c=fpState.c;
+  if(!vs.length) return;
+  pushSheetUndo();
+  if(vs.length===fpState.vals.length) delete f.cols[c]; else f.cols[c]=vs.map(function(v){ return v.t; });
+  closeFilter(); refreshFilter();
+}
+fpEl.addEventListener('input',function(e){ if(e.target.id==='fpq'){ fpState.vals.forEach(function(v){ if(!('was' in v)) v.was=v.on; }); var q=e.target.value.trim(); fpState.vals.forEach(function(v){ v.on=q?true:v.was; }); listFilter(); } });
+fpEl.addEventListener('change',function(e){
+  var t=e.target, top=$('fplist').scrollTop;
+  if(t.dataset.all) shownValues().forEach(function(v){ v.on=t.checked; });
+  else if(t.dataset.v!==undefined) fpState.vals[+t.dataset.v].on=t.checked;
+  else return;
+  listFilter(); $('fplist').scrollTop=top;
+});
+fpEl.addEventListener('click',function(e){
+  var b=e.target.closest('[data-p]'); if(!b||b.disabled) return;
+  var c=fpState.c, f=curSheet()['!flt'];
+  switch(b.dataset.p){
+    case 'asc': case 'desc': closeFilter(); sortCmd(b.dataset.p==='asc',c); break;
+    case 'clear': pushSheetUndo(); delete f.cols[c]; closeFilter(); refreshFilter(); break;
+    case 'ok': commitFilter(); break;
+    default: closeFilter();
+  }
+  el.wrap.focus({preventScroll:true});
+});
+fpEl.addEventListener('keydown',function(e){
+  if(e.isComposing||e.keyCode===229) return;
+  if(e.key==='Escape'){ e.preventDefault(); closeFilter(); el.wrap.focus({preventScroll:true}); }
+  else if(e.key==='Enter' && e.target.tagName==='INPUT'){ e.preventDefault(); commitFilter(); el.wrap.focus({preventScroll:true}); }
+});
+document.addEventListener('mousedown',function(e){ if(fpState && !fpEl.contains(e.target) && !e.target.closest('.fb')) closeFilter(); },true);
+el.grid.addEventListener('click',function(e){ var b=e.target.closest('.fb'); if(b && !pick) openFilter(+b.dataset.f,b); });
+
+/* ExcelJS can only write the filter range, so the chosen values are added to the finished file. */
+function addFilterValues(buf){
+  var todo=wb.SheetNames.map(function(n){ var f=wb.Sheets[n]['!flt']; return f&&filterCols(f).length?f:null; });
+  if(!todo.some(Boolean)) return buf;
+  var z=XLSX.CFB.read(new Uint8Array(buf),{type:'buffer'});
+  todo.forEach(function(f,i){
+    if(!f) return;
+    var k=z.FullPaths.findIndex(function(p){ return new RegExp('xl/worksheets/sheet'+(i+1)+'\\.xml$').test(p); });
+    if(k<0) return;
+    var ent=z.FileIndex[k], xml=new TextDecoder().decode(ent.content instanceof Uint8Array?ent.content:new Uint8Array(ent.content));
+    var inner=filterCols(f).sort(function(a,b){ return a-b; }).map(function(c){
+      var vs=f.cols[c];
+      return '<filterColumn colId="'+(c-f.c0)+'"><filters'+(vs.indexOf('')>=0?' blank="1"':'')+'>'+
+        vs.filter(Boolean).map(function(v){ return '<filter val="'+esc(v).replace(/[\u0000-\u001f]/g,' ')+'"/>'; }).join('')+'</filters></filterColumn>';
+    }).join('');
+    xml=xml.replace(/<autoFilter ref="([^"]*)"\s*\/>/,function(_,ref){ return '<autoFilter ref="'+ref+'">'+inner+'</autoFilter>'; });
+    ent.content=new TextEncoder().encode(xml); ent.size=ent.content.length;
+  });
+  return new Uint8Array(XLSX.CFB.write(z,{type:'array',fileType:'zip',compression:true}));
 }
 
 /* ---------- address box ---------- */
