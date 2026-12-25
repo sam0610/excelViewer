@@ -6,7 +6,16 @@
 
 - 開啟 `.xlsx` `.xlsm` `.xls` `.csv`(拖放或按「開啟檔案」)
 - 顯示並保留 `.xlsx`、`.xls` 嘅格式:顏色、字型、框線、對齊、欄寬列高、合併儲存格、凍結窗格、數字格式
-- 直接改儲存格、公式列、公式即時重算(`+ - * /`、`SUM` `AVERAGE` `MIN` `MAX` `COUNT` `ROUND` `ABS` `IF`)
+- 直接改儲存格、公式列、公式即時重算,支援跨工作表(`=工作表2!A1`)同成欄、成列範圍(`A:A`、`1:1`)
+- 支援函數:
+  - 統計:`SUM` `AVERAGE` `MIN` `MAX` `COUNT` `COUNTA` `COUNTBLANK` `MEDIAN` `PRODUCT` `STDEV(.S/.P)` `STDEVP` `VAR(.S/.P)` `VARP` `LARGE` `SMALL` `RANK(.EQ)` `SUMPRODUCT` `SUBTOTAL`(只計篩選後見到嘅列)
+  - 條件統計:`SUMIF(S)` `COUNTIF(S)` `AVERAGEIF(S)` `MAXIFS` `MINIFS`
+  - 查找:`VLOOKUP` `HLOOKUP` `XLOOKUP` `LOOKUP` `INDEX` `MATCH` `CHOOSE` `ROW(S)` `COLUMN(S)`
+  - 邏輯:`IF` `IFS` `SWITCH` `IFERROR` `IFNA` `AND` `OR` `XOR` `NOT` `TRUE` `FALSE` `NA` `ISBLANK` `ISNUMBER` `ISTEXT` `ISERROR` `ISNA`
+  - 日期時間:`TODAY` `NOW` `DATE` `TIME` `DATEVALUE` `YEAR` `MONTH` `DAY` `HOUR` `MINUTE` `SECOND` `WEEKDAY` `WEEKNUM` `ISOWEEKNUM` `EDATE` `EOMONTH` `DATEDIF` `DAYS` `NETWORKDAYS` `WORKDAY`
+  - 文字:`LEFT` `RIGHT` `MID` `LEN` `TRIM` `UPPER` `LOWER` `PROPER` `SUBSTITUTE` `REPLACE` `FIND` `SEARCH` `TEXT` `VALUE` `REPT` `EXACT` `CHAR` `CONCAT` `CONCATENATE` `TEXTJOIN`
+  - 數學:`ROUND` `ROUNDUP` `ROUNDDOWN` `TRUNC` `INT` `MOD` `ABS` `SIGN` `SQRT` `POWER` `CEILING` `FLOOR` `MROUND` `PI` `RAND` `RANDBETWEEN`
+- 直接輸入 `2026-01-05` 或 `2026/1/5` 會當係日期,可以用嚟計算
 - 一開啟就係空白工作表,可直接輸入;亦可開啟現有檔案
 - 格式工具列:粗體、斜體、底線、刪除線、字體大小、填色、字色、框線、對齊(左中右、上中下)、自動換行、合併儲存格、數字格式、增減小數位、清除格式
 - 縮放只影響格線:兩指縮放、Ctrl+滾輪、Ctrl +/-/0,或右下角嘅按鈕(50%–300%)
@@ -59,7 +68,7 @@ python3 -m http.server 8000
 - 儲存時唔會保留:圖表、圖片、條件式格式、資料驗證(下拉選單)、巨集、樞紐分析表。
 - `.ods`、CSV 同 Excel 95 或更舊嘅 `.xls` 只讀到資料,冇格式。
 - 表格(Table)樣式只支援「中等 1–7」,儲存時會變成一般儲存格格式。
-- 公式只支援上面列出嘅函數。其他函數會顯示檔案內原有嘅結果,用 Excel 開啟會重新計算。
+- 公式只支援上面列出嘅函數,未支援已命名範圍、表格參照同陣列公式(包括會溢出多格嘅結果)。其他函數會顯示檔案內原有嘅結果,用 Excel 開啟會重新計算。
 - 開啟有密碼保護嘅檔案會失敗。
 
 ## 檔案
